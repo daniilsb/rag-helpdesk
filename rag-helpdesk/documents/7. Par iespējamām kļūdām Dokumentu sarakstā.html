@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Par iespējamām kļūdām AB Dokumentu sarakstā</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 950px; }
+    h1, h2, h3 { color: #003366; }
+    img { max-width: 100%; border: 1px solid #ccc; border-radius: 4px; margin: 12px 0; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Par iespējamām kļūdām AB Dokumentu sarakstā</h1>
+
+    <section>
+      <h2>1. Ārējais statuss: <em>Nezināms</em></h2>
+      <p>Šis statuss norāda, ka sistēma nav saņēmusi atbildi no e-veselības vai arī lietotājs nav autentificējies.</p>
+      <img src="92ffab6d-a91e-48be-8a26-7d5cc9524257.png" alt="Ārējais statuss Nezināms">
+
+      <h3>Pārbaudes soļi:</h3>
+      <ol>
+        <li>Pārliecinieties, vai ārstniecības persona ir autentificējusies e-veselībā.</li>
+        <li>Atveriet izvēlni <strong>Rīki → E-Veselības autorizācijas tokenu pārvaldība</strong>.</li>
+      </ol>
+      <img src="0e3133a2-0d8e-4fa8-a64f-26be271e35d4.png" alt="E-Veselības tokenu pārvaldība izvēlnē Rīki">
+
+      <p>Pārliecinieties, ka visi trīs ķekši ir ielikti un nav paziņojuma par datu nesakritību.</p>
+      <img src="03e180b3-91b2-4f15-82af-3d8b5012466f.png" alt="Tokenu pārvaldība un ķekši e-veselībā">
+
+      <p>Ja ārstniecības persona nav autentificējusies, jāgaida, līdz viņa to izdarīs. Pēc autentifikācijas dokumenti tiks nosūtīti automātiski.</p>
+      <p>Ja persona ir autentificējusies, pārliecinieties, ka autentifikācija atbilst izrakstā norādītajai līgumattiecībai. Ja neatbilst — jāveic atkārtota autentifikācija. Ja viss sakrīt, jāziņo <strong>Mantis</strong> sistēmā Meditec izstrādei.</p>
+    </section>
+
+    <section>
+      <h2>2. Ārējais statuss: <em>Nekorekts</em></h2>
+      <p>Šāds paziņojums nozīmē, ka izrakstā norādītā līgumattiecība nav atrasta e-veselības ārstniecības personu darbavietu klasifikatorā.</p>
+      <img src="5a5c5c32-b61c-44e8-ae49-136720195c6b.png" alt="Ārējais statuss Nekorekts">
+
+      <p><strong>Piemērs:</strong> Ja ārstam ir vairākas specialitātes, bet aktuāls līgumattiecības kods ir tikai pie vienas specialitātes, tad izrakstā ir svarīgi norādīt pareizo specialitātes kodu.</p>
+      <img src="5b2043a3-559c-4bd3-87a3-6df5a6f95453.png" alt="Nepareiza līgumattiecība starp specialitātēm">
+
+      <p>Šajā piemērā izrakstā ir norādīts kods <strong>P14</strong>, bet ārstniecības persona e-veselībā ir tiesīga strādāt ar <strong>A142</strong>.</p>
+    </section>
+
+    <section>
+      <h2>3. Ārējais statuss: <em>Tiek apstrādāts</em></h2>
+      <p>Ja statuss ir “Tiek apstrādāts”, nav nepieciešama papildus darbība — pietiek atvērt dokumentu. Sistēma automātiski atjaunos ārējās versijas statusu.</p>
+      <img src="36806fe3-32b4-4c70-8a00-8afb6e482c6c.png" alt="Ārējais statuss Tiek apstrādāts">
+    </section>
+
+    <section>
+      <h2>4. Citi gadījumi</h2>
+      <ul>
+        <li>Pārbaudiet, vai ārstniecības personai vispār ir bijis <strong>kaut viens veiksmīgs dokumentu iesūtīšanas gadījums</strong>.</li>
+        <li>Paskatieties, vai nav novērojama likumsakarība — piemēram, dokumenti tika sūtīti līdz noteiktam datumam, bet pēc tam process apstājies.</li>
+        <li>Ja problēmu nav iespējams atrisināt, situācija jāpiesaka <strong>Mantis</strong> ar maksimāli pilnu aprakstu un pievienotiem ekrānuzņēmumiem.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

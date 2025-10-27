@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kā pievienot jaunu lietotāju — Instrukcija</title>
+</head>
+<body>
+  <main>
+    <h1>Kā pievienot jaunu lietotāju — Instrukcija</h1>
+
+    <nav aria-label="Saturs">
+      <h2>Saturs</h2>
+      <ol>
+        <li>Ārsta klasifikators</li>
+        <li>Līgumattiecības</li>
+        <li>Kontrakti</li>
+        <li>Ārsti / Istabas / Struktūrvienības</li>
+        <li>Jauna lietotāja izveide sistēmā</li>
+        <li>Profila kopēšana</li>
+      </ol>
+    </nav>
+
+    <p>Ja lietotājam <strong>nav nepieciešams autentificēties</strong> (piemēram, reģistratoram, kurš strādā zem ārsta līgumattiecībām), tad nepieciešams uzreiz pāriet pie <strong>5. un 6. punkta</strong>.</p>
+
+    <section id="arstaklasifikators">
+      <h2>1. Ārsta klasifikators</h2>
+      <p>Vispirms jāpievieno ārsts ārsta klasifikatoram:</p>
+      <p><strong>Klasifikatori → Pamatklasifikatori → Ārsts</strong></p>
+    </section>
+
+    <section id="ligumattiecibas">
+      <h2>2. Līgumattiecības</h2>
+      <p>Jāparliecinās, ka lietotājam ir atrodamas aktuālās līgumattiecības:</p>
+      <p><strong>Klasifikatori → Pamatklasifikatori → Līgumattiecības</strong></p>
+      <p>Ja ārstniecības personas līgumattiecības <strong>nav atrodamas klasifikatorā</strong>, iestādei jāsazinās ar <strong>Nacionālo veselības dienestu (NVD)</strong>, lai pārliecinātos, ka tās ir iesniegtas un reģistrētas.</p>
+      <p>Ārstniecības personu var pievienot arī <strong>manuāli</strong>, ievadot personas kodu — pārējā informācija ielasīsies no ārstu klasifikatora.</p>
+      <p>Tālāk jāpievieno:</p>
+      <ul>
+        <li><strong>specialitātes kods</strong> (nosaukums ielasīsies automātiski),</li>
+        <li><strong>iestādes kods</strong> (atrodams sistēmas kreisajā apakšējā stūrī),</li>
+        <li><strong>sākuma datums</strong>.</li>
+      </ul>
+      <blockquote>
+        <p><strong>Svarīgi!</strong><br>
+        Amata kods un līgumattiecību kods tiek ielasīti no klasifikatora, ko atjauno <em>Meditec</em>. Šie kodi ir būtiski, lai nosūtītu dokumentus uz <strong>e-veselību</strong>. Kamēr klasifikators nav atjaunots, dokumentu nosūtīšana nebūs iespējama.</p>
+      </blockquote>
+    </section>
+
+    <section id="kontrakti">
+      <h2>3. Kontrakti</h2>
+      <p>Nākamā darbība ir <strong>lietotāja pievienošana kontraktiem</strong>:</p>
+      <p><strong>Administrēšana → Tiesības → Struktūrvienības →</strong> izvēlas nepieciešamo struktūrvienību → <strong>Kontrakti →</strong> pievieno lietotāju kontraktiem</p>
+    </section>
+
+    <section id="arsti-istabas-strukturvienibas">
+      <h2>4. Ārsti / Istabas / Struktūrvienības</h2>
+      <p>Ja ir nepieciešams pievienot ārstam atsevišķu istabu, jāsakārto klasifikatori:</p>
+      <ol>
+        <li><strong>Klasifikatori → Kalendars → Istabas</strong> (Pievieno istabu)</li>
+        <li><strong>Klasifikatori → Kalendars → Ārsti ↔ Istabas</strong> (Piesaista ārstu pie istabas)</li>
+        <li><strong>Klasifikatori → Kalendars → Struktūrvienība ↔ Istabas</strong> (Piesaista istabu pie struktūrvienības)</li>
+      </ol>
+      <blockquote>
+        <p><strong>Svarīgi!</strong> Ja ārsts strādās jau esošajā istabā, tad punkti <strong>1</strong> un <strong>3</strong> nav nepieciešami.</p>
+      </blockquote>
+    </section>
+
+    <section id="jauns-lietotajs">
+      <h2>5. Jauna lietotāja izveide sistēmā</h2>
+      <ol>
+        <li>Atver <strong>Administrēšana → Tiesības → Lietotāji</strong>.</li>
+        <li>Spiež <strong>“Pievienot”</strong>.</li>
+        <li>Aizpilda obligātos laukus, izvēlas atbilstošo <strong>lietotāja grupu</strong>, spiež <strong>“Saglabāt un aizvērt”</strong>.</li>
+      </ol>
+      <p>Pēc saglabāšanas lietotājs būs redzams lietotāju sarakstā.</p>
+      <p>Atveriet lietotāja ierakstu un izvēlieties <strong>statusu “Vajag mainīt paroli”</strong>. Ja nepieciešams, iespējams <strong>nokopēt iestatījumu profilu no cita lietotāja</strong> (skat. 6. punktu).</p>
+      <p>Ja šeit tiek ievadīta <strong>specialitāte</strong>, sistēma automātiski izveidos <strong>atbilstošo līgumattiecību</strong> uz iestādi.</p>
+      <blockquote>
+        <p><strong>Pirmo reizi pieslēdzoties Ārsta Birojā</strong>, lietotājam sistēma prasīs paroli nomainīt.<br>
+        <em>Pagaidu parole ir aktīva 72&nbsp;h.</em> Ja jaunais lietotājs nepaspēj pieslēgties šajā laikā un paroli nomainīt, <strong>konts tiek bloķēts</strong>.</p>
+      </blockquote>
+      <p>Kontu var atbloķēt, izvēloties <strong>statusu “Ok”</strong> un spiežot <strong>Saglabāt</strong>.</p>
+    </section>
+
+    <section id="profila-kopejums">
+      <h2>6. Profila kopēšana</h2>
+      <p>Pēc lietotāja pievienošanas, lai nodrošinātu iestatījumu atbilstību citam esošam darbiniekam, iespējams izmantot funkciju <strong>“Kopēt profilu no cita lietotāja”</strong>.</p>
+      <p>Atvērt: <strong>Administrēšana → Iestatījumi</strong></p>
+    </section>
+  </main>
+</body>
+</html>

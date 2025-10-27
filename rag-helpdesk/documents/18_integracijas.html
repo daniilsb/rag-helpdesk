@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RobZvani, SMS, CSC, Enreach – Integrācijas dokumentācija</title>
+<style>
+  body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 1000px; }
+  h1, h2, h3 { color: #003366; }
+  pre { background: #f8f8f8; padding: 10px; border-left: 4px solid #003366; white-space: pre-wrap; overflow-x: auto; }
+  table, th, td { border: 1px solid #ddd; border-collapse: collapse; padding: 6px; }
+</style>
+</head>
+<body>
+<main>
+<p>Integrācija ar Robotizēto zvanu sistēmām. Kalendāra pierakstu izgūšana no AB</p>
+<p>Administratora rokasgrāmata</p>
+<p>Versija 1.4</p>
+<h1>Dokumenta izmaiņas</h1>
+<h1>Saturs</h1>
+<h1>Ievads</h1>
+<p>Izveidota AB funkcionalitāte, ar kuras palīdzību ārējās sistēmas var izgūt no AB pacientu pierakstu datus.</p>
+<p>Šis dokuments domāts AB administratoriem un ārējo sistēmu izstrādātājiem (tieša funkcionalitātes izmantošana AB lietotājiem nav pieejama).</p>
+<h3>Datu tipu paskaidrojuma tabula</h3>
+<p>Integrācijā izmantojamie datu tipi</p>
+<h2>Risinājums</h2>
+<p>Izveidots jauns AB mikroserviss AppointmentExternalInfoListGet (ExternalAB.svc servisā), izsaucot kuru ārējās sistēmās var izgūt no AB pacientu pierakstu datus;</p>
+<p>Šis mikroserviss lietojams pēc autorizācijas ar metodi AuthorizeUser (skat. Product Backlog Item 12684: Universāls Autorizācijas u.c. mehānisms &quot;Mikroservisiem&quot;), izmantojot AuthorizeUser atgriezto SessionKey;</p>
+<p>Integrācija veidota kā REST API, kur pieprasījumi jāsūta ar POST metodi JSON formātā, izmantojot datu encoding UTF-8;</p>
+<p>Risinājums izstrādāts AB versijā 5.33. (5.34 veidojot darba laikus, nav kur ielikt ķeksi – nepieciešama robotizēta apzvanīšana – Nepieciešama jaunāka AB versija)</p>
+<h2>Iestatījumi</h2>
+<h3>Izmantojamie moduļi</h3>
+<p>Risinājumā tiek izmantoti ABX moduļu EXTAB, MSG, EXTMSG, EXTADM, INC, PAT, SYS, EHR, DAM, CAL, funkcionalitāte.</p>
+<p>Moduļiem jābūt licencētiem.</p>
+<h3>Lietotājs</h3>
+<p>Jāizveido ārējās sistēmas lietotājs (no kura vārda notiks Autorizācija (AuthorizeUser metodes vaicājums)). Šim lietotājam jāizveido līgumattiecības ar Iestādi, no kuras tiks izgūti dati. Lietotājam jābūt lietotāju grupā ar jauno lomu.</p>
+<h3>Loma</h3>
+<p>Ārējo sistēmu lietotājam - ASL (Lomas tips: Integrācijas lietotājs) jāpiešķir atbilstošu lomas atļauju – Var izgūt kalendāra pierakstu sarakstu:</p>
+<p>(LV) - Izgūt kalendāra pierakstus;</p>
+<p>(EN) – CALCanAppointmentExternalInfoList.</p>
+<p>Var izgūt kalendāra pierakstu sarakstu loma</p>
+<h1>Integrācijas metodes</h1>
+<p>Metožu adreses</p>
+<h2>AppointmentExternalInfoListGet – Kalendāra pierakstu datu izgūšanas pieprasījums</h2>
+<h3>AppointmentExternalInfoListGet metode</h3>
+<p>AppointmentExternalInfoListGet metode</p>
+<h3>Pieprasījums</h3>
+<p>AppointmentExternalInfoListGetRequest pieprasījums</p>
+<h3>Pieprasījuma argumenti</h3>
+<p>AppointmentExternalInfoListGetArgs pieprasījuma argumenti</p>
+<h3>Datu izgūšanas filtrs</h3>
+<p>Post vaicājuma piemērs:</p>
+<p>POST:</p>
+<pre><code>{&quot;SessionKey&quot;: &quot;b72cdbae-96c7-40c4-b0af-131e5bdd5f93&quot;,</code></pre>
+<p>&quot;Args&quot;:{&quot;DateFrom&quot;: &quot;2022-03-31T00:00:00+03:00&quot;,&quot;DateTo&quot;: &quot;2022-03-31T23:00:00+03:00&quot;}</p>
+<p>}</p>
+<p>Dati tiek atlasīti tajā iestādē, kuras kontekstā notikusi pieslēgšana;</p>
+<p>Pēc padotajiem argumentiem, kas satur datumu diapazonu tiek izgūts saraksts ar Kalendāra pierakstiem, kuru pieraksta datumi ir padoto datumu un laiku diapazonā;</p>
+<p>Pārējiem padotajiem argumentiem notiek tiem atbilstoša datu filtrācija;</p>
+<p>Ja tiek padota neatbilstoša argumenta (lauka vai saraksta elementa) vērtība, tad jāatgriež atbilstošu kļūdu (skat. kļūdu sarakstu zemāk).</p>
+<h3>Atbilde</h3>
+<p>AppointmentExternalInfoListGetResponse atbilde</p>
+<h1>Kļūdu paziņojumi</h1>
+<h2>Papildināts EXTAB kļūdu kodu saraksts</h2>
+<p>EXTAB kļūdu sarakstu papildināts ar jaunas kļūdas aprakstu:</p>
+<pre><code>&lt;data name=&quot;V63&quot; xml:space=&quot;preserve&quot;&gt;</code></pre>
+<pre><code>&lt;value&gt;Starpība starp {0} un {1} nedrīkst pārsniegt {2} {3}&lt;/value&gt;</code></pre>
+<p>&lt;/data&gt;</p>
+<p>Parametriem šīs integrācijas kontekstā var tikt padotas vērtības:</p>
+<pre><code>{0} – ‘DateFrom’;</code></pre>
+<pre><code>{1} – ‘DateTo’;</code></pre>
+<pre><code>{2} – ‘24’;</code></pre>
+<pre><code>{3} – ‘stundas’.</code></pre>
+<h2>Kļūdu apstrāde</h2>
+<p>Ja izpildes laikā notiek kļūda, kura dara turpmāko izpildi neiespējamu, tad:</p>
+<p>Audita DB jāpapildina ar jaunu audita ierakstu, kas satur informāciju par pieprasījumu;</p>
+<p>Kļūdu DB jāpapildina ar jaunu kļūdas ierakstu;</p>
+<p>Atbildes (*Response) metodēm jāatgriež kļūdas informācija laukos ErrorCode un ErrorText:</p>
+<p>Kļūdu paziņojumi</p>
+<p>Ja notikusi kļūda, pēc kuras turpmāka izpilde var turpināties, tad:</p>
+<p>Audita DB jāpapildina ar jaunu audita ierakstu, kas satur informāciju par pieprasījumu;</p>
+<p>Atbildes (*Response) metodēm jāatgriež kļūdu informācija laukā WarningText.</p>
+<h1>Izmaiņu ietekmes</h1>
+<p>Robotzvanu pieslēgšana.</p>
+<p>Mantis pieteikuma piemērs - nr. 57439, 56135</p>
+<p>1. Iekopē IISā EXTAB_CL</p>
+<p>2. Iekopē kāda cita klienta EXTAB_CL configu. Web configa nosaukums jābūt &quot;Web.config&quot;</p>
+<p>3. Jānomaina connection stringi (adreses (ar ipconfig jāpaņem servera adrese ar ABX saites portu)) configā</p>
+<p>4. Papildināt EXTAB winservice configu (Meditec.ABX.EXTAB.NetFr.BusinessLogic.WindowsService.exe.config) ar MSG un EXTMSG connection stringiem</p>
+<p>5. Taisa jaunu Application Pool (pie Advanced settings jāieliek lai laiž poolu tas pats, kas ir pārējiem. Piemēram, local system) un saiti - EXTAB_CL</p>
+<p>6. Saitei jābūt gan http, gan https bindings. HTTPS: Jāpārliecinās, ka pie mmc.exe pie Trusted root ir MeditecCA un, ja nav iespēja izvēlēties SSL Certificate ar iestādes publisko IP adresi saitei, jāizveido ar tooli, kas ir IT rīku mapē FS\IT\Riki\Certmake ar Certificate_Create.ps1</p>
+<p>7. mmc.exe-&gt;Certificates-&gt;Personal-&gt; izvēlas sertifikātu ar iestādes publisko IP -&gt; exportē ar private key -&gt; Password: kkāda jāizdomā. Izveidotais .pfx būs jāaizsūta pakalpojuma sniedzējam (Ossnet/CSC)</p>
+<p>8. Mantisā pievieno izveidoto .pfx sertifikātu, minot sertifikāta paroli un info, ierakstot šādu tekstu (nomainot tajā klienta nosaukumu, IP, portu un paroli uz vajadzīgām):</p>
+<p>Sertifikāta parole: Orto12#</p>
+<p>EXTAB_CL uzstādīts uz https://10.70.0.13:509/ExternalAB.svc</p>
+<p>Orto nepieciešams izveidot NAT, kurš atļauj no publiskās IP adreses pieslēgties šai saitei.</p>
+<p>AB integrācija ar CSC zvanīšanas platformu MOTION</p>
+<p>Informācijas sistēmas Ārsta Birojs izmaiņu pieprasījuma apraksts</p>
+<p>Versija 2.0</p>
+<h1>Dokumenta izmaiņas</h1>
+<h1>Saturs</h1>
+<h1>Vispārīgi</h1>
+<p>Izveidota integrācija starp Ārsta Biroju un CSC Telecom zvanīšanas platformu MOTION.</p>
+<h2>Mērķis</h2>
+<p>Izveidota integrāciju kura nodrošina:</p>
+<p>iespēju zvanīt medicīniskas iestādes klientam (turpmāk Pacients) nododot pacienta telefona numuru no AB uz MOTION (izejošie zvani);</p>
+<p>iespēju nododot pacienta vārdu un uzvārdu no AB uz MOTION veicot AB vaicājumus (Ienākošie zvani).</p>
+<h1>Risinājuma apraksts</h1>
+<h2>Izejošie zvani</h2>
+<h3>Izejošo zvanu lietošanas priekšnosacījumi</h3>
+<p>Lai izmantotu AB izejošo zvanu MOTION funkcionalitāti:</p>
+<p>Lietotāja datorā jābūt uzinstalēta un palaista Phonebar programmatūra;</p>
+<p>Lietotājam jābūt sakonfigurētas pieejas tiesības  Phonebar/MOTION sistēmai;</p>
+<p>Jāsakonfigurē iestatījumus (skat. zemāk);</p>
+<p>Lietotājam jābūt tiesība ‘Ļaut zvanīt pacientam’.</p>
+<h3>Izmaiņas tiesībās</h3>
+<p>Papildināts Administrēšana -&gt; Tiesības -&gt; Atļaujas -&gt; Pacients -&gt; jauna tiesība ‘Ļaut zvanīt pacientam’.</p>
+<h3>Izmaiņas iestatījumos</h3>
+<p>Administrēšana -&gt; Iestatījumi -&gt; Ziņapmaiņa -&gt; CSC sekcija papildināta ar jauniem iestatījumiem:</p>
+<p>CSC telecom kontaktu centra MOTION adrese (kas atbilst URL un port no MOTION apraksta; pēc noklusējuma localhost:9888);</p>
+<p>Administrēšana -&gt; Iestatījumi -&gt; Pacients -&gt; sekcijas ‘CISCO’ nosaukums tika mainīts uz ‘Zvanu centrāles’;</p>
+<p>Papildināta sekcija ‘Zvanu centrāles’ ar jaunu čekboksu ‘Lietot CSC telecom kontaktu centru MOTION’. Vienlaicīgi var būt ieķeksēts tikai viens no čekboksiem ‘Lietot CISCO zvanu centrāli’ vai ‘Lietot CSC telecom kontaktu centru MOTION’ vai āri neviens no tiem.</p>
+<h3>Izmaiņas funkcionalitātē</h3>
+<h4>Zvanīt pa tiešo no AB Pacienta kartes</h4>
+<p>Ja lietotājam ir atļauja ‘Ļaut zvanīt pacientam’, iestatīts Administrēšana -&gt; Iestatījumi -&gt; Pacients sekcijas  ‘Zvanu centrāles’ un iestatīti MOTION pieslēgšanas parametri tad pacienta kartiņa lietotājam ir redzamas pogas [Zvanīt]:</p>
+<p>Pogas zvanīt pacienta kartiņā</p>
+<p>Nospiežot pogu [Zvanīt] uz Phonebar aģentu aiziet zvana pieprasījums un MOTION telefona sistēmā notiek zvans.</p>
+<h4>Zvanīt pa tiešo no AB kalendāra pieraksta</h4>
+<p>AB kalendāra pieraksts tika papildināts ar pogu [Zvanīt], kuru nospiežot uz Phonebar aģentu aiziet zvana pieprasījums un MOTION telefona sistēmā notiek zvans.</p>
+<p>Papildināt Riki -&gt; Kalendārs -&gt; Kalendāra pieraksts -&gt; Pamatdati cilni ar jauniem ievadlaukiem un pogām:</p>
+<p>Telefons – analoģiski Telefons laukam Pacienta kartiņā;</p>
+<p>Mobilais Telefons - analoģiski Mobilais Telefons laukam Pacienta kartiņā;</p>
+<p>Pogas zvanīt – analoģiski Zvanīt pogām Pacienta kartiņā:</p>
+<p>Kalendāra pieraksts. Aptuvena skice</p>
+<h4>Izejošie zvani</h4>
+<p>Gan pacienta kartiņā, gan Kalendāra pierakstā:</p>
+<p>Ja lietotājam nav tiesība ‘Ļaut zvanīt pacientam’ pogas Zvanīt nav redzamas;</p>
+<p>Ja nav iestatītas ‘Zvanu centrāles’ nerādīt pogas Zvanīt nav redzamas;</p>
+<p>Ja atbilstoša laukā nav uzrādīts numurs tad poga Zvanīt blakus tam ir neaktīva;</p>
+<p>Ja tika nospiesta lauka Telefons Zvanīt poga un numurs nav tukšs tad izmantot zvanīšanai šo Telefona numuru.</p>
+<p>Ja tika nospiesta lauka Mobilais Telefons Zvanīt poga un Mobila Telefona numurs nav tukšs tad izmantot zvanīšanai šo Mobila Telefona numuru (skat. zemāk).</p>
+<h4>AB Phonebar integrācijas metode</h4>
+<p>Izveidota jauna integrācijas metode kas nospiežot pogu Zvanīt sauc MOTION metodi Originate (GET /api/originate/{number}).</p>
+<p>Izsaukumam http://{domain}:{port}/api/originate/{number} tiek padoti parametri:</p>
+<pre><code>{domain} un {port} = URL no CSC telecom kontaktu centra MOTION adrese iestatījuma;</code></pre>
+<pre><code>{number} = telefona numurs atbilstoši nospiestai pogai.</code></pre>
+<p>MOTION sistēmas aģenta Phonebar zvanīšanas logā tiek automātiski pados pacienta telefona numurs. Visas turpmākas zvanīšanas darbības (CALL, HANGUP, utt.) lietotājs veic tikai MOTION Phonebar zvanīšanas aģentā XCALLY:</p>
+<p>Telefona zvana izsaukuma piemērs.</p>
+<p>Izejošo zvanu vaicājumus tiek auditēts Audita DB tabulā AuditPhoneBar AuditCSCMotion.</p>
+<h2>Ienākošie zvani</h2>
+<h3>Izejošo zvanu risinājuma apraksts</h3>
+<p>Ienākot zvanam, MOTION sistēmas operatoram jāspēj atpazīt klientu, redzot kurš zvana.</p>
+<p>Pie ienākošā zvana – MOTION sistēma reālā laika veic vaicājumu uz AB vai šāds pacients ir zināms. Kā parametrs tiek padots ienākoša zvana tālruņa numurs. Pacienta Vārda un uzvārda meklēšana AB notiek pēc padotā no MOTION pacienta tālruņa numura. Ja šāds pacients (pacienti) ir atrasti AB pacientu sarakstā – AB atbildē atgriež ar telefona numuru vārdu un uzvārdu.</p>
+<p>Platformu komunikācijas shēma</p>
+<h3>Integrācijas apraksts</h3>
+<h4>Autorizācija</h4>
+<p>Saņemot ienākošo zvanu MOTION sistēmā veic AB autorizācijas metodes AuthorizeUser vaicājumu.</p>
+<p>Postman piemērs (adrese un argumentu Args vērtības būs precizēti izstrādes laikā):</p>
+<p>https://ab4.meditec.local:7005/ExternalAB.svc/AuthorizeUser</p>
+<pre><code>{&quot;Args&quot;:{&quot;UserName&quot;:&quot;ai&quot;, &quot;Password&quot;:&quot;7F5AB484-99BF-4B80-98B7-0EED70BAE26D&quot;, &quot;ContractCode&quot;:&quot;ABX_35991&quot;}}</code></pre>
+<pre><code>{</code></pre>
+<p>&quot;Result&quot;: {</p>
+<p>&quot;SessionKey&quot;: &quot;863c6785-0e30-4ea8-8944-280bff816e8a&quot;},</p>
+<p>&quot;ErrorCode&quot;: null,</p>
+<p>&quot;ErrorText&quot;: null,</p>
+<p>&quot;WarningText&quot;: null,</p>
+<p>&quot;SessionEndTime&quot;: null</p>
+<p>}</p>
+<h4>Pacienta datu izgūšanas vaicājums</h4>
+<p>Ja Autorizācija bija veiksmīga (netika atgriezta kļūda; skat. autorizācijas kļūdu atšifrējuma tabulu zemāk) MOTION sistēma veic AB metodes vaicājumu PatientListByPhoneGet kura argumentā SessionKey padod AuthorizeUser atgriezta (Result) sesijas atslēgu SessionKey un ienākoša zvana zvanītāja telefona numuru ka argumenta PhoneNumber vērtību.</p>
+<p>Postman piemērs (adreses vērtība būs precizēta izstrādes laikā):</p>
+<p>https://ab4.meditec.local:7005/ExternalAB.svc/PatientListByPhoneGet</p>
+<pre><code>{&quot;SessionKey&quot;:&quot;c68fb958-2860-4d36-ae0d-080a597122fd&quot;, &quot;Args&quot;:{&quot;PhoneNumber&quot;:&quot;11111111&quot;}}</code></pre>
+<p>Atbilde:</p>
+<p>PatientListByPhoneGet serviss atgriež pacienta vārdu un uzvārdu-&gt; zvanu centrāle to attēlo zvana saņēmējam.</p>
+<p>Uzmanību!</p>
+<p>Ja AB sistēma tiek atrasti vairāk nekā viens pacients ar vaicājamu telefona numuru atbildē var būt informācija par vairākiem pacientiem</p>
+<p>Postman piemērs:</p>
+<pre><code>{&quot;Result&quot;:</code></pre>
+<pre><code>{&quot;Patients&quot;:</code></pre>
+<pre><code>[{&quot;Sex&quot;:1,&quot;PersonCode&quot;:&quot;10031921961&quot;,&quot;FirstName&quot;:&quot;Andrītis&quot;,&quot;LastName&quot;:&quot;Mauris&quot;,&quot;IsAnonym&quot;:false,&quot;Description&quot;:null},</code></pre>
+<pre><code>{&quot;Sex&quot;:1,&quot;PersonCode&quot;:&quot;03059312855&quot;,&quot;FirstName&quot;:&quot;Valterss&quot;,&quot;LastName&quot;:&quot;Mauris&quot;,&quot;IsAnonym&quot;:false,&quot;Description&quot;:null},</code></pre>
+<pre><code>{&quot;Sex&quot;:1,&quot;PersonCode&quot;:&quot;05055515&quot;,&quot;FirstName&quot;:&quot;Dainis&quot;,&quot;LastName&quot;:&quot;Dadāns&quot;,&quot;IsAnonym&quot;:false,&quot;Description&quot;:null},{&quot;Sex&quot;:1,&quot;PersonCode&quot;:&quot;32886213714&quot;,&quot;FirstName&quot;:&quot;Jāniss&quot;,&quot;LastName&quot;:&quot;Mauris&quot;,&quot;IsAnonym&quot;:false,&quot;Description&quot;:null},</code></pre>
+<pre><code>{&quot;Sex&quot;:1,&quot;PersonCode&quot;:&quot;0602666&quot;,&quot;FirstName&quot;:&quot;Andrejs&quot;,&quot;LastName&quot;:&quot;Dorošenko&quot;,&quot;IsAnonym&quot;:false,&quot;Description&quot;:null}</code></pre>
+<p>]</p>
+<p>},</p>
+<p>&quot;ErrorCode&quot;:null,&quot;ErrorText&quot;:null,&quot;WarningText&quot;:null,&quot;SessionEndTime&quot;:&quot;2021-12-09T13:35:19.207+02:00&quot;,&quot;ResponseUId&quot;:&quot;25fab3da-8381-4b49-a5f1-495386976690&quot;}</p>
+<h4>Autorizācijas kļūdas</h4>
+<p>Autorizācijas kļūdu kodi</p>
+<h4>Izpildes kļūdas</h4>
+<p>SMS sūtīšana no IS “Ārsta Birojs”(ĀB)</p>
+<h1>SMS (īsziņas) sūtīšana no IS ĀB</h1>
+<p>Lai īsziņas drīkstētu nosūtīt, no pacienta jāsaņem rakstiska vai mutiska (ja saruna ierakstās) piekrišana saņemt SMS. Pacienta primārajos datos ir jānorāda mobilā telefona Nr. un jāveic atzīme, ka pacients piekrīt [Atļaut sūtīt SMS].</p>
+<p>Īsziņas IS ĀB var izsūtīt izmantojot pogu , šī poga ir pieejama 3 vietās (Pacients; Kalendārs; Profilakses pasākumi) un atver teksta ievades logu.</p>
+<p>No Pacienta formas, apakšā pogu joslā  (īsziņu izsūta tikai konkrētajam pacientam);</p>
+<p>No Kalendāra formas, apakšā labajā stūrī  (īsziņu izsūta visiem kalendāra skatā redzamajiem pacientiem);</p>
+<p>No Profilakses / Pasākumu formas  (visiem pacientiem, kas ir redzami pēc meklēšanas kritērija norādīšanas)</p>
+<p>Nospiežot pogu “Sūtīt īsziņu”:</p>
+<p>Īsziņas tekstam ir paredzētas 160 zīmes, tekstu var rakstīt brīvā formā, vai izmantot IS AB Autoteksta ievadi (tā pieejama teksta laukā nospiežot peles labo taustiņu), kas atceras saglabāto autotekstu un ļauj to ielīmēt.</p>
+<p>Pēc īsziņas teksta sastādīšanas sūtīšanai izmantojam pogu .</p>
+<h1>Automātiskā SMS izsūtīšana</h1>
+<p>ĀB iespējams automatizēt atgādinājuma īsziņu sūtīšanu – konkrētā laikā sūtot konkrētu skaitu īsziņu (piemēram plkst 9:00 izsūtīt pirmās simts sms, pēc 20 minūtēm nākamās 100 sms utt – lai pacienti nesāktu visi vienlaicīgi atzvanīt un noslogot zvanu centru) par pierakstu pēc, piemēram, trim (konfigurējams) dienām. Sistēma ņem vērā brīvdienas.</p>
+<p>Automātiskajā atgādinājumā iespējams ielasīt:</p>
+<p>Pieraksta datums un laiks {0}</p>
+<p>pacienta vārds {1}</p>
+<p>pacienta uzvārds {2}</p>
+<p>ārsta vārds {3}</p>
+<p>ārsta uzvārds {4}</p>
+<p>Filiāles nosaukums  {5}</p>
+<p>Pieraksta ārsta specialitātes kods {6}</p>
+<p>Pieraksta ārsta specialitātes nosaukums {7}</p>
+<p>Pieraksta datums  - DD.MM.YYYY. {8}</p>
+<p>Pieraksta laiks - hh:mm {9}</p>
+<p>Pieraksta kods – {10}</p>
+<p>Ieeja – {11} (klasifikatorā Istabas iespējams norādīt kolonnā Ieeja – brīva teksta lauks).</p>
+<pre><code>&lt;b&gt;Pašreiz: &lt;/b&gt;</code></pre>
+<p>Resursi -&gt; Pārskati-&gt;datu analīze - Nosūtījumi</p>
+<p>Neparāda visus nosūtījumus: 1.png</p>
+<p>Atskaitē &quot;Nosūtījumi. Visi apraksti&quot;, &quot;Nosūtījumi. Visi veicēji&quot; tas pats - neatlasa</p>
+<p>Pamanīju, ka atskaitē neparādās tie, kam nav nosūtījumā ārsts 2.png</p>
+<p>Mūsu testa vidē 5.40 neatlasa nosūtījum, pat ja ieliek ārstu.</p>
+<pre><code>&lt;b&gt;Nepieciešams: &lt;/b&gt; Lai brīvajā atskaitē atlasa visus nosūtījumus.</code></pre>
+<p>Īsziņu teksta sagataves iespējams izveidot četrās valodās – LV, RU, ENG, DE. Izsūtot īsziņu, sistēma skatās no pacienta Pamatdatos norādītās saziņas valodas:</p>
+<p>Ja valoda nav norādīta, īsziņa tiek izsūtīta latviešu valodā.</p>
+<p>Īsziņu iespējams sūtīt bez latviešu diakritiskajām rakstzīmēm, “Ziņapmaiņa” iestatījumos atzīmējot Globālo iestatījumu:</p>
+<p>Īsziņas tiek izsūtītas par pierakstiem pie ārstiem, kuriem klasifikatorā ir norādīta pazīme [x]-  Atļaut sūtīt SMS.</p>
+<p>Konfigurēšanai nepieciešamā informācija:</p>
+<p>teksta sagataves (iespējams ievadīt četrās valodās);</p>
+<p>StartTime - pulksteņa laiks (cikos izsūtīt pirmās īsziņas);</p>
+<p>Interval - intervāls (pēc cik minūtēm izsūtīt nākamās īsziņas);</p>
+<p>BatchSize - skaits (pa cik īsziņām izsūtīt);</p>
+<p>DaysInAdvance - iestatījums, kurš nosaka, cik dienas pirms vizītes nosūtīt atgādinājuma SMS.</p>
+<p>Izmaiņas ABX Web.config
+Jāpievieno MSG, EXTMSG connection stringi</p>
+<pre><code>&lt;add name=&quot;MSG&quot; connectionString=&quot;Data Source=AB4;Initial Catalog=AB4X;Integrated Security=True;&quot; /&gt;</code></pre>
+<pre><code>&lt;add name=&quot;EXTMSG&quot; connectionString=&quot;Data Source=AB4;Initial Catalog=AB4X;Integrated Security=True;&quot; /&gt;</code></pre>
+<h2>Jāpvievieno MSG endpoints(zem serviceActivations)</h2>
+<pre><code>&lt;add relativeAddress=&quot;~/MSGService.svc&quot; service=&quot;Meditec.ABX.MSG.NetFr.BusinessLogic.Service.MainService&quot; factory=&quot;MFW.UnityServiceHostFactory&quot; /&gt;</code></pre>
+<h2>Jāpievieno MSG endpoints(zem services)</h2>
+<pre><code>&lt;service behaviorConfiguration=&quot;MfwBehavior&quot; name=&quot;Meditec.ABX.MSG.NetFr.BusinessLogic.Service.MainService&quot;&gt;</code></pre>
+<pre><code>&lt;endpoint address=&quot;&quot; binding=&quot;webHttpBinding&quot; bindingConfiguration=&quot;secure&quot; contract=&quot;Meditec.ABX.MSG.NetFr.Entities.Interfaces.IMainService&quot; behaviorConfiguration=&quot;RESTEndPointbehaviour&quot;&gt;</code></pre>
+<pre><code>&lt;identity&gt;</code></pre>
+<pre><code>&lt;dns value=&quot;localhost&quot; /&gt;</code></pre>
+<p>&lt;/identity&gt;</p>
+<p>&lt;/endpoint&gt;</p>
+<p>&lt;/service&gt;</p>
+<pre><code>&lt;service behaviorConfiguration=&quot;MfwBehavior&quot; name=&quot;Meditec.ABX.MSG.NetFr.BusinessLogic.Service.ClassifierService&quot;&gt;</code></pre>
+<pre><code>&lt;endpoint address=&quot;&quot; binding=&quot;webHttpBinding&quot; bindingConfiguration=&quot;secure&quot; contract=&quot;Meditec.ABX.Common.Interfaces.IClassifierService&quot; behaviorConfiguration=&quot;RESTEndPointbehaviour&quot;&gt;</code></pre>
+<pre><code>&lt;identity&gt;</code></pre>
+<pre><code>&lt;dns value=&quot;localhost&quot; /&gt;</code></pre>
+<p>&lt;/identity&gt;</p>
+<p>&lt;/endpoint&gt;</p>
+<p>&lt;/service&gt;</p>
+<h1>EXTAB Windows servisa config izmaiņas</h1>
+<h2>Izmaiņas Meditec.ABX.EXTAB.NetFr.BusinessLogic.WindowsService.exe.config</h2>
+<p>Jāpievieno connectionString</p>
+<pre><code>&lt;add name=&quot;MSG&quot; connectionString=&quot;Data Source=Dev01\SQL2014;Initial Catalog=mAB3;integrated security=False;User ID=AB3u;password=zxcvbnm&quot;/&gt;</code></pre>
+<pre><code>&lt;add name=&quot;EXTMSG&quot; connectionString=&quot;Data Source=Dev01\SQL2014;Initial Catalog=mAB3;integrated security=False;User ID=AB3u;password=zxcvbnm&quot;/&gt;</code></pre>
+<h1>EXTAB Scheduler (tikai uz divvieziena SMS)</h1>
+<p>Jāatjauno EXTAB schedulers.</p>
+<p>Schedulers atrodas:</p>
+<p>Bāzes app configs saucas “BASE_Meditec.ABX.EXTAB.TaskManager.exe.config”
+Konfigā izmaiņu nav(no 5.30 versijas).</p>
+<h2>Konfigurācija(Meditec.ABX.EXTAB.TaskManager.exe.config)</h2>
+<h1>Ka palaist</h1>
+<p>Šai schedulera versijai ir iespējams norādīt vairākus taskus reizē, atdalot tos ar komatu. To var izmantot ja vairākiem darba uzdevumiem izpildes biežuma intervāls sakrīt(Lai neveidotu katram uzdevumam atsevišķu schedule tasku).</p>
+<p>Pieejamie darba uzdevumi:</p>
+<p>1 – Maksājumu imports no horizon(jaunā horizon integrācija)</p>
+<p>2 – Izsaukuma karšu izgūšana(uzņemšanas formas apakšējais grids)</p>
+<p>3 – Detalizēto izsaukuma karšu izgūšana</p>
+<p>4 – Nosūtīto īsziņu statusa izgūšana</p>
+<p>5 – Iesūtīto ziņu izgūšana</p>
+<p>Izsaucot scheduleri kā parametri jāpadod darba uzdevumi(ar komatu atdalīti) un iestādes kods.</p>
+<p>Piemērs:</p>
+<h1>Konfigurācija iekš AB</h1>
+<p>Nepieciešams pievienot MSG un EXTMSG licenses.</p>
+<h1>ABX Iestatījumi</h1>
+<p>EXTAB iestatījumu sadaļā jāsakonfigurē provaiders(līdzīgi kā ab5 iesatatījumos šobrīd CSC)</p>
+<p>MSG iesatījumos jāsakonfigurē ienākošo ziņu apstrāde</p>
+<h1>AB5 Iesatatījumi</h1>
+<p>Jānorāda, ka SMS apstrādās ABX, ja tas ir norādīts, tad visi pārējie iestatījumi netiek ņemti vērā un ņem iesatatījumus tikai no ABX</p>
+<p>Visam vajadzētu iet.</p>
+<p>AB SMS Integrācija ar</p>
+<p>SMS pakalpojuma sniedzēju Enreach</p>
+<p>Risinājuma rokasgrāmata</p>
+<p>Versija 1.0</p>
+<h1>Dokumenta izmaiņas</h1>
+<h1>Saturs</h1>
+<h1>Risinājuma mērķis</h1>
+<p>Nodrošināt SMS paziņojumu datu apmaiņu starp IS Ārsta Birojs (turpmāk AB) un SMS pakalpojuma sniedzēju Enreach Latvia (turpmāk tekstā var būt minēts kā “Enreach”), izmantojot pakalpojuma sniedzēja API.</p>
+<h3>Brīdinājumi</h3>
+<p>Pieslēdzot Enreach īsziņu sūtīšanu, klienta IT dienestam jāpaziņo Enreach par klienta tīkla Publisko IP adresi (gateway), no kuras klienta sistēmas sūtīs vaicājumus uz Enreach sistēmu.</p>
+<p>Tiek izmantota http autorizācijas metode ar &quot;tokenu&quot;. Tokens tiek izsniegts katram klientam individuāli (Klientam savlaicīgi jāpiesaka Enreach tokena saņemšanu).</p>
+<h1>Risinājuma apraksts</h1>
+<h2>AB datu konfigurācija</h2>
+<h3>Izmaiņas iestatījumos</h3>
+<p>Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; Izmantotais īsziņu sūtīšanas serviss - veiktas izmaiņas:</p>
+<p>Izmantotais īsziņu sūtīšanas serviss - izkrītošais saraksts papildināts ar “Enreach Latvia” vērtību;</p>
+<p>Pievienots jauns iestatījums “Api atslēga”.</p>
+<p>Lai lietotu Enreach SMS sūtīšanu, jābūt iestatīts:</p>
+<p>Izmantotais īsziņu sūtīšanas serviss – jābūt izvēlēts Enreach Latvia;</p>
+<p>Adrese – jābūt norādīta Enreach SMS nosūtīšanas servisa adrese (pēc adreses jāgriežas pie Enreach);</p>
+<p>Api atslēga - jābūt norādītai Enreach SMS nosūtīšanas Api atslēgai (pēc Api atslēgas jāgriežas pie Enreach):</p>
+<p>Adrese visiem klientiem būs vienāda: https://integrations.enreach.lv</p>
+<p>Izmantotais īsziņu sūtīšanas serviss iestatījumi</p>
+<h3>Izmaiņas kalendāra pierakstā</h3>
+<p>Izveidots jauns lauks PIN (5 cipari) kalendāra pierakstu tabulā.</p>
+<p>Lauka vērtība tiek automātiski aizpildīta pieraksta izveidošanas brīdī ar iestādes ietvaros unikālo 5 zīmju ciparu kodu (palielinot vērtību +1, sākot ar 00001). Ja pin koda vērtība sasniedz 99999, tad nākamais PIN kods atkal būs 00001.</p>
+<p>Izdzēšot pierakstu, izdzēsta pieraksta PIN netiek izmantoti, nākamais PIN tāpat būs +1.</p>
+<h3>SQL skripts pieraksta lauka PIN aizpildīšanai kalendāra pierakstiem</h3>
+<p>Izveidots SQL skripts, kuru palaižot pirms risinājuma ieviešanas, tiks aizpildīts kalendāra pieraksta lauks PIN.</p>
+<p>PIN lauks tiks aizpildīts pierakstiem, kuru PIN lauks nav aizpildīts, pacients ir aizpildīts un apmeklējuma datums ir lielāks par sistēmas datumu skripta palaišanas brīdī.</p>
+<h3>Izmaiņas AB3ServiceConfig.xml</h3>
+<p>Atgādinājumu par kalendāra pierakstu izsūtīšanai caur Enreach Latvia SMS nepieciešams sakonfigurēt AB3ServiceConfig.xml AppointmentReminderToSMS AB3 Servisa funkcijas jaunu parametru (tagu) – PIN. PIN ir {12} tags AppointmentReminderToSMS servisā.</p>
+<p>PIN tiek izmantots pacienta pieraksta identifikācijai Enreach Latvia SMS integrācijas risinājumā.</p>
+<h3>Izmaiņas klasifikatoros</h3>
+<h4>Jauna atļauja</h4>
+<p>Izveidota jauna atļauja: Klasifikatori-&gt; Dokumenti/Faili-&gt; SMS šabloni:</p>
+<p>SMS šabloni tiesība</p>
+<p>Tiesībai ir atļaujas:</p>
+<p>SMS šabloni atļaujas</p>
+<p>Lai lietotājam ir pieeja klasifikatoram, lietotāja grupai jābūt tiesībai SMS šabloni.</p>
+<h4>SMS šabloni klasifikators</h4>
+<p>Izveidots jauns klasifikators: Klasifikatori-&gt; Dokumenti-&gt; &quot;SMS šabloni&quot;.</p>
+<p>Pieeja pie klasifikatora un lietotāja darbības arī ir kontrolējamas ar atļauju Klasifikatori-&gt; Dokumenti/Faili-&gt; &quot;SMS šabloni&quot;.</p>
+<p>SMS šabloni var būt izmantojami pie ziņu nosūtīšanas no: Pacienta kartiņas, Kalendāra, Profilakses/Pasākumi sadaļas un masveida apziņošanas formā.</p>
+<p>Klasifikatora lauki:</p>
+<p>&quot;Kods&quot; - unikālais šablona kods. Teksta lauks; maks. garums: 50 simboli; obligāts; manuālā aizpildīšana;</p>
+<p>&quot;Nosaukums&quot; – Šablona nosaukums. Teksta lauks; maks. garums: 400 simboli; obligāts; manuālā aizpildīšana;</p>
+<p>&quot;Teksts&quot; –  Ziņas teksts. Teksta lauks; maks. garums: 360 simboli; obligāts. Teksta ievadei ir pieejama manuālā ievade, kā arī Auto tekstu un lauka rediģēšanai ir pieejamas opcijas:</p>
+<p>Manuālā ievade no tastatūras;</p>
+<p>Iekopēšana no atmiņas (paste - Ctrl-V);</p>
+<p>Kopēšana (copy - Ctrl-C);</p>
+<p>Izgriešana (cut- Ctrl-X);</p>
+<p>Auto teksts;</p>
+<p>Runas atpazīšanas funkcionalitātes (ja ir iestatīti Administrēšana -&gt; Iestatījumi AB -&gt; Lietotāja iestādes -&gt; SYS -&gt; Runas atpazīšanas iestatījumi).</p>
+<p>&quot;Šablona veids&quot; -  saraksts:</p>
+<p>Šablona veida izvēle</p>
+<p>kur:</p>
+<pre><code>&lt;Nav izvēlēts&gt; - šablons bez veida, šablonā nevar izmantot {} tagus;</code></pre>
+<p>Pacienta kartiņa – šablons ar šo viedu var būt izmantots SMS sūtīšanai no pacienta kartiņas;</p>
+<p>Kalendāra pieraksts - šablons var būt izmantos SMS sūtīšanai no Kalendāra;</p>
+<p>Profilakses/Pasākumi - šablons var būt izmantos SMS sūtīšanai no Profilakses/Pasākumi. Šablonā nevar izmantot {} tagus.</p>
+<p>Tagi – saraksta lauks, no kura var izvēlēties tagu ielikšanai Teksta laukā. Šablona veids nosaka, kurus tagus {} var izmantot atbilstošo šablonu veidu &quot;Teksts&quot; laukos:</p>
+<p>Parametru (tagu) izmantošana</p>
+<p>Datu saglabāšanas validācijas:</p>
+<p>Obligāti aizpildīšanai (gan pievienojot, gan labojot ierakstu). Ja obligātums nav izpildīts, kļūdu paziņojumi pie saglabāšanas:</p>
+<p>Ja nav aizpildīts kāds no obligātajiem laukiem, lietotājam tiek padota uzlecošā forma ar paziņojumu:  Lauka nosaukums + &quot; nav aizpildīts!&quot; un pogu &quot;Apstiprināt&quot;, kuru nospiežot vai aizverot formu, izmaiņas netiek saglabātas, uzlecošā forma tiek aizvērta un vadība tiek atgriezta uz iepriekšējo formu.</p>
+<p>Paziņojums par neaizpildītu obligāto lauku</p>
+<p>Ja &quot;Šablona veids&quot;: ir izvēlēts &quot;Pacienta kartiņa&quot; vai &quot;Kalendāra pieraksts&quot;, tad, saglabājot ierakstu,  tiek pārbaudīts, lai laukā &quot;Šablona teksts&quot; nav iekļauti tagi, izņemot {1} un/vai {2}. Ja šīs validācijas nosacījumi nav izpildīti, lietotājam tiek padota uzlecošā forma ar paziņojumu: &quot;Šablona tekstā pielietoti neatbilstoši parametri:&quot; parametru saraksts sadalīts ar &quot;;&quot; un pogu &quot;Apstiprināt&quot;, kuru nospiežot vai aizverot formu, izmaiņas netiek saglabātas, uzlecošā forma tiek aizvērta un vadība tiek atgriezta uz iepriekšējo formu.</p>
+<p>Paziņojums par neatbilstošiem parametriem</p>
+<p>Lietotāja rīcība (pievienošana/labošana/dzēšana) Šablonu klasifikatorā tiek pieauditēta [AUDIT], [AUDIT_DATA] un [AUDIT_DETAILS] audita tabulās.</p>
+<h2>Izmaiņas SMS nosūtīšanas formā</h2>
+<p>Pacienta kartiņas, Kalendāra un Profilakses/Pasākumi SMS nosūtīšanas forma papildināta ar Šablona izvēles lauku:</p>
+<p>Īsziņas nosūtīšanas forma</p>
+<p>Nosūtot īsziņu no Pacienta kartiņas, ir pieejami šabloni, kuru veids ir “Pacienta kartiņa” vai veids nav iestatīts;</p>
+<p>Nosūtot īsziņu no Kalendāra, ir pieejami šabloni, kuru veids ir “Kalendāra pieraksts” vai veids nav iestatīts;</p>
+<p>Nosūtot īsziņu no Profilakses/Pasākumi ir pieejami šabloni, kuru veids ir “Profilakses/Pasākumi” vai veids nav iestatīts.</p>
+<p>Ja tiek izvēlēts šablons, kurā ir izmantoti tagi {}:</p>
+<p>Šablons ar tagiem</p>
+<p>tad īsziņas Teksts tiek aizvietots ar tekstu no šablona un tagi tiks aizvietoti ar tagiem atbilstošām vērtībām:</p>
+<p>Īsziņa ar šablonu</p>
+<h2>Enreach SMS nosūtīšanas serviss</h2>
+<p>Izveidots Enreach Latvija SMS nosūtīšanas risinājums, kas balstās uz esošu SMS nosūtīšanas/saņemšanas funkcionalitāti.</p>
+<p>Risinājums tiek pielietots SMS nosūtīšanai/saņemšanai, ja Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; Izmantotais īsziņu sūtīšanas serviss ir iestatīts &quot;Enreach Latvia&quot; (skat. augstāk).</p>
+<p>Pieslēdzot Enreach īsziņu sūtīšanu, klienta IT dienestam jāpaziņo Enreach par sava tīkla Publisko IP adresi (gateway), no kuras klienta sistēmas sūtīs vaicājumus uz Enreach sistēmu.</p>
+<h2>Integrācijas risinājums</h2>
+<p>Integrācijā izmantots JSON datu apmaiņas formāts. Datu encoding ir UTF-8.</p>
+<p>Datums/laiks vērtības vaicājumos ir no lokālā laika, nevis no UTC.</p>
+<p>Tiek izmantota http autorizācijas metode ar &quot;tokenu&quot;.</p>
+<p>Tokens tiek izsniegts katram klientam individuāli (Klientam savlaicīgi jāpiesaka Enreach tokena saņemšanu).</p>
+<p>Tokens tiek pieglabāts Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG &quot;API atslēga&quot; iestatījumā.</p>
+<h2>Izejošas SMS</h2>
+<p>AB sagatavo SMS paziņojumu un ievieto to Rīki-&gt; AB apziņošanas auditā-&gt; Izejošie.</p>
+<p>AB serviss ar iestatītu jauno ziņu pārbaudīšanas intervālu pārbauda izejošo paziņojumu auditu un izsauc pakalpojuma sniedzēja API Send metodi, kam padod datus par sagatavotiem un nenosūtītiem (statuss ‘Nav nosūtīts’) paziņojumiem.</p>
+<p>AB nodrošina SMS pakalpojuma sniedzēja metodes izsaukuma un atbildes auditēšanu un atgriezto kļūdu apstrādi.</p>
+<p>SMS pakalpojuma sniedzēja sistēma izpilda saņemto (no AB) īsziņu nosūtīšanu uz no AB padotiem telefonu numuriem.</p>
+<p>AB veic nosūtīto īsziņu statusa periodisku pārbaudi ar SMS pakalpojuma sniedzēja metodes Statusa izsaukumu un veic paziņojuma statusa maiņu AB apziņošanas žurnālā, atbilstoši saņemtam statusam no SMS pakalpojuma sniedzēja sistēmas.</p>
+<h3>Vaicājums</h3>
+<p>Ja auditā ir nenosūtīti paziņojumi (statuss &quot;Nav nosūtīts&quot;), AB izsauc Enreach API no EXTMSG iestatījuma &quot;Adrese&quot; + &quot;/sms&quot;:  POST metodi, padodot tam:</p>
+<p>Galvenē (Headerī):</p>
+<p>Authorizations: bearer token: vērtība: no Tokena vērtība no Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Api atslēga&quot; iestatījuma.</p>
+<p>Vaicājuma argumenti</p>
+<p>Argumentu piemērs</p>
+<h3>Vaicājuma atbilde</h3>
+<p>Vaicājuma atbildes piemērs</p>
+<p>Atbildes argumenti</p>
+<p>AB nodrošina metodes izsaukuma un atbildes auditēšanu [EXTMSG].[AuditExternalService] tabulā un atgriezto kļūdu apstrādi.</p>
+<p>Ja nosūtīšana bija veiksmīga (&quot;status&quot;: &quot;SUCCESS&quot;), Rīki-&gt; Apziņošanas audits tiek aizpildīti lauki:</p>
+<p>Statuss tiek mainīts uz &quot;Nosūtīts&quot;;</p>
+<pre><code>[ExternalId] – ārējā ziņojuma Id = sms_id no atbildes.</code></pre>
+<p>Turpmākā datu apstrāde notiek atbilstoši esošajiem datu apstrādes algoritmiem.</p>
+<h3>Kļūdu apstrāde</h3>
+<p>Ja tika atgriezta kļūda, tad:</p>
+<p>Statuss tiek mainīts uz &quot;Kļūda&quot;;</p>
+<p>Laukā kļūda tiek ierakstīts argumenta kļūdas paziņojums.</p>
+<p>Ja kļūda nebija, Enreach Latvia sistēma izpilda saņemto no AB īsziņu nosūtīšanu uz padoto no AB telefona numuru.</p>
+<h2>Paziņojuma statusa maiņa</h2>
+<p>AB veic periodisku nosūtīto īsziņu statusa pārbaudi ar Enreach API GET metodes Get outbound sms by ID (Returns sent sms data from history by providing sms ID) izsaukumu un veic paziņojuma statusa maiņu AB apziņošanas auditā atbilstoši saņemtam no Enreach statusam.</p>
+<h3>Vaicājums</h3>
+<p>Galvenē (Headerī):</p>
+<p>Token - vērtība: no Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Api atslēga&quot; iestatījuma;</p>
+<p>url – vērtība no Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Adrese&quot; + &quot;/sms/&quot;+message_id (ko esam saņēmuši nosūtīšanas vaicājuma atbildē).</p>
+<p>Vaicājuma arguments</p>
+<p>Vaicājuma atbildes piemērs</p>
+<p>Atbildes argumenti</p>
+<p>AB nodrošina metodes izsaukuma un atbildes auditēšanu [EXTMSG].[AuditExternalService] tabulā un atgriezto kļūdu apstrādi.</p>
+<p>Ja vaicājums bija veiksmīgs (kods 200; &quot;status&quot;: &quot;SUCCESS&quot;) Rīki-&gt; Apziņošanas audits tiek aizpildīti lauki (ieraksts tiek sameklēts pēc [ExternalId] – ārējā ziņojuma Id = sms_id no atbildes):</p>
+<p>Ja data.dlr_status ir:</p>
+<p>&quot;sent&quot;, Statuss tiek mainīts uz &quot;Nosūtīts&quot;;</p>
+<p>&quot;delivered&quot;, Statuss tiek mainīts uz &quot;Piegādāts&quot;;</p>
+<p>&quot;undelivered&quot; vai tukšs, Statuss tiek mainīts uz &quot;Kļūda&quot;;</p>
+<p>Piegādes datums laukā tiek piešķirta vērtība no timestamp.</p>
+<p>Turpmākā datu apstrāde notiek atbilstoši esošajiem datu apstrādes algoritmiem.</p>
+<h2>Saziņa ar pacientu</h2>
+<p>Izveidotas jaunas cilnes &quot;Saziņa ar pacientu&quot;, kurās var aplūkot pacientam nosūtītas un saņemtas no pacienta īsziņas.</p>
+<h3>&quot;Saziņa ar pacientu&quot; tiesības</h3>
+<p>Izveidotas jaunas tiesības piekļuvei pie &quot;Saziņa ar pacientu&quot; cilnēm:</p>
+<p>Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Pacients-&gt; Pacients-&gt; &quot;Saziņa ar pacientu&quot;;</p>
+<p>Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Rīki-&gt; Kalendārs-&gt; Kalendārs-&gt; &quot;Saziņa ar pacientu&quot;;</p>
+<p>Tiesība Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Pacients-&gt; Mani pacienti-&gt; Pieraksti pārveidota par mezglu ar divām pakļautām atļaujām:</p>
+<p>&quot;Pieraksti&quot;, kurai ir esošas &quot;Pieraksti&quot; atļaujas funkcionalitāte;</p>
+<p>&quot;Saziņa ar pacientu&quot; - jauna atļauja.</p>
+<p>Visam trim tiesībām ir atļauja:</p>
+<p>Lai &quot;Saziņa ar pacientu&quot; cilnes ir redzamas, lietotāju grupai jābūt atbilstošām atļaujām.</p>
+<h3>Izmaiņas pacienta kartiņā</h3>
+<p>Pacienta kartes forma papildināta ar jauno cilni  &quot;Saziņa ar pacientu&quot;.</p>
+<p>Cilne ir redzama, ja lietotāja grupai ir atļauja Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Pacients-&gt; Pacients-&gt; &quot;Saziņa ar pacientu&quot;:</p>
+<p>Pacienta kartiņa. Saziņa ar pacientu</p>
+<h4>Datu atlase</h4>
+<p>Atverot cilni, ieraksti tiek atlasīti par pēdējām 30 dienām.</p>
+<p>Izejošie:</p>
+<p>Cilnē tiek atlasīti izejošie ieraksti, kuriem formas kolonnā &quot;Saņēmēja kods&quot; atbilst pacienta personas kodam.</p>
+<p>Ienākošie:</p>
+<p>Cilnē tek atlasīti ienākošie ieraksti, kuriem formas kolonnā &quot;Telefona numurs&quot; atbilst pacienta telefona numuram pacienta kartiņā.</p>
+<h3>Izmaiņas kalendāra pierakstā</h3>
+<p>Kalendāra pieraksta forma papildināta ar jaunu cilni &quot;Saziņa ar pacientu&quot;.</p>
+<p>Cilne ir redzama, ja lietotāja grupai ir tiesība Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Rīki-&gt; Kalendārs-&gt; Kalendārs-&gt; &quot;Saziņa ar pacientu&quot;.</p>
+<h4>Datu atlase</h4>
+<p>Izejošie:</p>
+<p>Cilnē tiek atlasīti izejošie SMS ieraksti, kuriem formas kolonnā &quot;Saņēmēja kods&quot; atbilst pacienta personas kodam un PIN atbilst PINam pierakstā. Ziņas veida filtrs nav pieejams.</p>
+<p>Atverot cilni, ieraksti tiek atlasīti par pēdējām 30 dienām.</p>
+<p>Ienākošie:</p>
+<p>Cilnē tiek atlasīti ienākošie ieraksti, kuriem formas kolonnā &quot;Telefona numurs&quot; atbilst pacienta telefona numuram pacienta kartiņā un kolonna &quot;Ziņas teksts&quot; satur pieraksta PIN.</p>
+<p>Atverot cilni Ienākošie, ieraksti tiek atlasīti par pēdējām 30 dienām.</p>
+<h3>Izmaiņas Mani pacienti izvēlnē</h3>
+<p>Mani pacienti formas pacientu pierakstu sadaļas flīzes papildinātas ar saziņas ikonu :</p>
+<p>Mani pacienti. Saziņa ar pacientu</p>
+<p>Tagadēja pieraksta ikona tika aizvietota ar ikonu un pārcelta pa kreisi:</p>
+<p>Mani pacienti. Tagadējā pieraksta ikona</p>
+<p>Ikona ir redzama, ja Lietotāja grupai ir tiesība Administrēšana-&gt; Tiesības-&gt; Atļaujas-&gt; Pacients-&gt; Mani pacienti-&gt; Pieraksti-&gt; &quot;Saziņa ar pacientu&quot;.</p>
+<h4>Datu atlase</h4>
+<p>Uzklikšķinot uz saziņas ikonas, atvērās uzlecošā saziņas forma, kuras dati tiek atlasīti pēc flīzes pacienta.</p>
+<p>Izejošie:</p>
+<p>Cilnē tiek atlasīti izejošie SMS ieraksti, kuriem formas kolonnā &quot;Saņēmēja kods&quot; atbilst pacienta personas kodam un PIN atbilst pieraksta PINam. Ziņas veida filtrs nav pieejams.</p>
+<p>Atvērot cilni, ieraksti tiek atlasīti par pēdējām 30 dienām.</p>
+<p>Ienākošie:</p>
+<p>Cilnē tiek atlasīti ienākošie ieraksti, kuriem formas kolonnā &quot;Telefona numurs&quot; atbilst pacienta telefona numuram pacienta kartiņā un kolonna &quot;Ziņas teksts&quot; satur pieraksta PIN.</p>
+<p>Atverot cilni, Ienākošie ieraksti tiek atlasīti par pēdējām 30 dienām.</p>
+<p>Aizverot formu, sistēmas vadība tiek atgriezta uz &quot;Mani pacienti formu&quot;.</p>
+<h2>Masveida SMS izsūtīšanas administrēšanas forma</h2>
+<h3>Masveida pacientu apziņošana tiesība</h3>
+<p>Pievienota jauna tiesība Rīki-&gt; &quot;Masveida pacientu apziņošana tiesība&quot;.</p>
+<p>Tiesībai ir viena atļauja &quot;Atlasīt&quot;, pēc noklusējuma nav ieķeksēta.</p>
+<h3>Masveida pacientu apziņošana izvēlne</h3>
+<p>Rīki-&gt; pievienota jauna izvēlne &quot;Masveida pacientu apziņošana tiesība&quot;.</p>
+<p>Izvēlne ir redzama, ja pacientu grupai ir tiesība Rīki-&gt;&quot;Masveida pacientu apziņošana&quot;:</p>
+<p>Tiesība Masveida pacientu apziņošana</p>
+<p>Rīki-&gt;&quot;Masveida pacientu apziņošana&quot; izvēloties notiek pārbaude. Ja Administrēšana-&gt; Iestatījumi-&gt; Ziņapmaiņa-&gt; Izmantotais īsziņu sūtīšanas serviss nav iestatīts &quot;ABX MSG modulis&quot;:</p>
+<p>Izmantotais īsziņu sūtīšanas serviss</p>
+<p>tad lietotājam tiek padota uzlecošā forma ar paziņojumu:</p>
+<p>Izmantotais īsziņu sūtīšanas serviss nav &quot;ABX MSG modulis&quot; un pogu &quot;Apstiprināt&quot;, kuru nospiežot, uzlecošā forma tiek aizvērta un sistēmas vadība tiek atgriezta uz iepriekšējo formu:</p>
+<p>Paziņojums, ja sūtīšanas serviss nav &quot;ABX MSG modulis</p>
+<p>Ja pārbaude bija veiksmīga, tiek atvērta ABX &quot;Masveida pacientu apziņošana&quot; forma.</p>
+<h3>Masveida pacientu apziņošanas forma</h3>
+<p>Forma sastāv no parametru slejas un datu tabulas:</p>
+<p>Masveida pacientu apziņošanas forma</p>
+<h4>Datu atlases parametru sleja</h4>
+<p>Parametru sleja sastāv no ievadlaukiem un pogām.</p>
+<p>Ievadlauki:</p>
+<p>&quot;Datu analīze&quot;</p>
+<p>Izkrītošais saraksts. Neobligāts, pēc noklusējuma tukšs.</p>
+<p>Datu analīzes filtrs</p>
+<p>Saraksta vērtības veidojas no: Atskaišu nosaukumi no lietotāja sadaļas Resursi-&gt; Datu analīze-&gt; Pacients-&gt; Atskaites nosaukums (Lietotāja saglabātās atskaites).</p>
+<p>Pacientu identifikators datu analīzes grupējumā</p>
+<p>Datu analīze-&gt; Pacients-&gt; Atskaites</p>
+<p>&quot;Pacientu grupas&quot;</p>
+<p>Izvēles saraksts ar meklētāju un izvēles rūtiņu &quot;Atzīmēt visus/nevienu&quot;.</p>
+<p>Elementi no pacientu grupu klasifikatora, pēc noklusējuma nav ieķeksēts neviens elements (tiks atlasītas visas pacientu grupas):</p>
+<p>&quot;Pacienta grupas&quot; filtrs</p>
+<p>Dzimums</p>
+<p>Izvēles logs ar dzimumu sarakstu. Ja nav izvēlēts, tad visi:</p>
+<p>&quot;Dzimums&quot; filtrs</p>
+<p>&quot;Līgumattiecība, pie kuras ir pieraksts šodien&quot;</p>
+<p>Nav obligāts. Pēc noklusējuma tukšs (netiek atlasīta). Izvēle no līgumattiecību saraksta:</p>
+<p>&quot;Līgumattiecība, pie kura ir pieraksts šodien&quot; filtrs</p>
+<p>&quot;Filiāle, kurā ir pieraksts šodien&quot;</p>
+<p>Nav obligāts. Pēc noklusējuma tukšs (netiek atlasīta). Izvēle no filiāļu saraksta:</p>
+<p>&quot;Filiāle, kurā ir pieraksts šodien&quot; filtrs</p>
+<p>&quot;Pacients&quot;</p>
+<p>Meklēšanas lauks pacientu sarakstā. Pēc noklusējuma tukšs. Ja nav izvēlēts, netiek atlasīts konkrētais pacients.</p>
+<p>&quot;Pacients&quot; filtrs</p>
+<p>&quot;Vecums&quot;</p>
+<p>Papildināmais saraksts, kas sastāv no elementiem:</p>
+<p>&quot;Vecums no&quot; nevar būt lielāks par &quot;Vecums līdz&quot; (ja abi lauki ir aizpildīti);</p>
+<p>&quot;Vecums līdz&quot;. Vesels skaitlis, neobligāts, pēc noklusējuma tukšs.</p>
+<p>Nav obligāts. Pēc noklusējuma tukšs, ja nav izvēlēts, pacienti netiek atlasīti pēc vecuma.</p>
+<p>Vecumu filtrs</p>
+<p>Datu atlases parametru slejas pogas:</p>
+<p>Atjaunot:</p>
+<p>pogu nospiežot, notiek datu atlasīšana atbilstoši Datu atlases parametriem:</p>
+<p>Ja ir izvēlēta Datu analīzes atskaite, pacientu datu atlase notiek atbilstoši Datu analīzes filtriem, kuriem papildus tiek filtrētas vērtības, kuras uzdotas Datu atlases slejas laukos.</p>
+<p>Ja nav izvēlēta Datu analīzes atskaite, pacientu datu atlase notiek atbilstoši vērtībām, kuras uzdotas Datu atlases slejas laukos.</p>
+<p>Notiek atlasīto datu ielikšana Datu tabulā. Notiek Datu tabulas datu satura atjaunošana.</p>
+<p>Attīrīt filtrus</p>
+<p>kuru nospiežot, notiek Datu atlases parametru slejas lauku vērtību atgriešana uz noklusējamām vērtībām un Datu tabulas datu atjaunošana;</p>
+<h4>Datu tabula</h4>
+<p>Datu tabulas sleja sastāv no tabulas un pogām.</p>
+<p>Tabula</p>
+<p>Atverot formu, pēc noklusējuma tabula ir tukša.</p>
+<p>Tabulas kolonnas:</p>
+<p>Apziņošanas identifikators (UID, tiek veidots automātiski, pievienojot jaunu rindu), nav redzams;</p>
+<p>Pacienta grupas; (pacienta grupu kodu konkatenācija, elementi sadalīti ar &quot;;&quot;);</p>
+<p>Pacienta dzimums;</p>
+<p>Pacienta vecums;</p>
+<p>Pacienta personas kods;</p>
+<p>Pacienta vārds un uzvārds;</p>
+<p>Pacienta mobilā tālruņa numurs.</p>
+<p>Visi tabulas lauki nav rediģējami.</p>
+<p>Ar peles kreiso pogu + Ctrl vai Shift var iezīmēt vairākus ierakstus vai ierakstu diapazonu Datu tabulā.</p>
+<p>Tabulai ir pogas:</p>
+<p>&quot;Dzēst&quot;</p>
+<p>(poga ir aktīva, ja Datu tabulā ir iezīmēta kaut viena rinda):</p>
+<p>kuru nospiežot, atveras uzlecošā apstiprināšanas forma:</p>
+<p>Dzēšanas apstiprināšanas forma</p>
+<p>&quot;Nē&quot; nospiežot, dzēšana nenotiek, uzlecošā forma tiek aizvērta un sistēmas vadība tiek atgriezta uz iepriekšējo formu;</p>
+<p>&quot;Jā&quot; nospiežot, notiek iezīmēto ierakstu dzēšana. Uzlecošā forma tiek aizvērta un sistēmas vadība tiek atgriezta uz iepriekšējo formu ar Datu tabulas datu atjaunošanu.</p>
+<p>&quot;Veikt apziņošanu&quot;</p>
+<p>poga ir aktīva, ja datu tabulā ir kaut viens ieraksts.</p>
+<p>Pogu nospiežot, atveras uzlecošā forma:</p>
+<p>Apziņošanas forma</p>
+<p>Formas lauki:</p>
+<p>&quot;Tēma&quot; - Teksta ievadlauks, obligāts.</p>
+<p>Var būt aizpildīts:</p>
+<p>Manuālā ievade no tastatūras;</p>
+<p>No auto teksta (no peles labās pogas izvēlnes);</p>
+<p>Ar automātiskas runas atpazīšanu;</p>
+<p>Iekopēšana no atmiņas (paste - Ctrl-V).</p>
+<p>Lauka aizpildīšanas iespējas</p>
+<p>&quot;Šablons&quot; - Neobligāts, pēc noklusējuma tukšs. Izkrītošais saraksts, kas sastāv no šablonu kodiem un nosaukumiem no ziņu šablonu klasifikatora (skat. augstāk):</p>
+<p>Šablonu saraksts</p>
+<p>Sarakstā var izvēlēties šablonus ar veidiem:</p>
+<p>Tukšs;</p>
+<p>&quot;Pacienta kartiņa&quot;;</p>
+<p>&quot;Kalendāra pieraksts;</p>
+<p>Profilakses/Pasākumi.</p>
+<p>Ja tiek izvēlēts, &quot;Šablona teksts&quot; no klasifikatora tiek ielikts laukā &quot;Paziņojums&quot;.</p>
+<p>&quot;Ziņojuma teksts&quot; - Teksta ievadlauks. Obligāts, pēc noklusējuma tukšs.</p>
+<p>Var būt aizpildīts:</p>
+<p>Manuālā ievade no tastatūras;</p>
+<p>No šablona (skat. augstāk);</p>
+<p>No auto teksta (no peles labas pogas izvēlnes);</p>
+<p>Iekopēšana no atmiņas (paste - Ctrl-V);</p>
+<p>Automātiska runas atpazīšana.</p>
+<p>Lauka aizpildīšanas iespējas</p>
+<p>Citas lauku rediģēšanas iespējas:</p>
+<p>Kopēšana (copy - Ctrl-C);</p>
+<p>Izgriešana (cut- Ctrl-X).</p>
+<p>Formai ir pogas:</p>
+<p>&quot;Atcelt&quot; vai X, kuru nospiežot uzlecošā forma tiek aizvērta, nekādas izmaiņas nenotiek un sistēmas vadība tiek atgriezta uz iepriekšējo formu.</p>
+<p>&quot;Nosūtīt&quot; (poga paliek aktīva, ja formas obligātie lauki ir aizpildīti), kuru nospiežot, uzlecošā forma tiek aizvērta, notiek jauno ierakstu ielikšana Rīki-&gt; Apziņošanas audits -&gt; Izejošie:</p>
+<p>Datu aizpildīšana Apziņošanas auditā</p>
+<p>Ja ielikšana bija veiksmīga, rindas Datu tabulā tiek izdzēstas.</p>
+<p>Uzlecošā forma tiek aizvērta un sistēmas vadība tiek atgriezta uz iepriekšējo formu ar Datu tabulas datu atjaunošanu.</p>
+<p>Nosūtīšanas process nosūta Rīki-&gt; Apziņošanas audits -&gt; Izejošie ieliktas īsziņas (skat. nosūtīšanas aprakstu).</p>
+<h2>Mehānisms, kurš apstrādā ienākošās SMS</h2>
+<p>Izveidots adapteris ienākošo SMS saņemšanai no Enreach Latvia.</p>
+<h3>Ienākošo SMS saņemšana no Enreach Latvia</h3>
+<p>Schedulera uzdevums ar Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; MSG iestatījumā iestatītu periodiskumu:</p>
+<p>Periods, par kuru pārbaudīt ienākošos ziņojumus (minūtes)</p>
+<p>izsauc Enreach Latvia GET metodi Get inbound sms history(Returns a list of received sms to api), kurai padod parametrus ienākošo SMS datu atlasei.</p>
+<h4>get_sms vaicājums</h4>
+<p>Vaicājuma adrese iestatīta Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Adrese&quot; iestatījuma:</p>
+<p>Iestatījums &quot;Adrese&quot;</p>
+<p>Header parameter name: Authorization</p>
+<p>Authorizations: bearer token. Tokena vērtība ir iestatīta Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Api atslēga&quot; iestatījuma:</p>
+<p>Iestatījums &quot;Api atslēga&quot;</p>
+<p>get_sms vaicājumā tiek padoti argumenti:</p>
+<pre><code>{</code></pre>
+<p>&quot;datetime_from&quot;: &quot;2025-02-11T08:00:00&quot;,</p>
+<p>&quot;datetime_till&quot;: &quot;2025-02-11T08:06:00&quot;</p>
+<p>}</p>
+<p>kas veidojas, izmantojot esoša iestatījuma &quot;Periods, par kuru pārbaudīt ienākošos ziņojumus (minūtes)&quot; (izmantojot esošo algoritmu).</p>
+<p>AB nodrošina Enreach Latvia metodes izsaukuma un atbildes auditēšanu EXTMSG audita tabulā un atgriezto kļūdu apstrādi.</p>
+<h4>Atbilde</h4>
+<p>Enreach Latvia sistēma izpilda saņemto no AB vaicājumu un atgriež atbildi, kas satur atlasīto ienākošo SMS datus.</p>
+<p>Atbildes piemērs</p>
+<p>Ja vaicājuma rezultāts bija &quot;SUCCESS&quot; (kods 200), AB veic saņemto īsziņu saraksta apstrādi un veic datu saglabāšanu AB ienākošo paziņojumu tabulā (Rīki-&gt; Apziņošanas audits-&gt; Ienākošie)</p>
+<p>Atbildes datu saglabāšana ienākošo paziņojumu tabulā</p>
+<p>parējie lauki aizpildās pēc esošā algoritma.</p>
+<p>AB schedulling serviss ar iestatītu periodiskumu izsauc AB metodi, kas veic ienākošo paziņojumu tabulas neapstrādāto paziņojumu apstrādi. Šī metode atrod atbilstošus Ienākošā paziņojuma pazīmei (iekodēts SMS teksta sākumā ar base36 kodu vai PIN) un pacienta telefona numuram ierakstus AB sistēmā (piem. kalendāra pieraksts u.tml.) un veic ar šo ierakstu darbības (piem. kalendāra pieraksta atcelšana), kas atbilst ienākošas SMS datu vērtībām. Ja tiek atrasti vairāki ieraksti ar vienādiem tālruņa numuriem un vienādiem PIN, tad apstrāde atteicas uz visjaunāko pierakstu.</p>
+<p>Ja pieraksts tika atrasts, AB veic saņemto un ienākušo paziņojumu tabulā ievietotus ierakstus un apstrādā tos, lai atjaunotu datus atbilstošā modulī (EXTAB). EXTAB atbilstošā modulī (piemēram, Kalendārā) atjauno datus.</p>
+<p>Turpmākā datu apstrāde atbilstoši esošam algoritmam.</p>
+<h2>No Enreach kontaktcentra (KC) nosūtīto SMS datu izgūšana</h2>
+<p>Ja SMS tiek nosūtīta no KC, tā tiek ieimportēta no Enreach sistēmas un tiek saglabāta AB. No KC nosūtīta ziņa ir redzama Apziņošanas auditā un Pacienta kartiņas “Saziņa ar pacientu cilnē”, sasaistot tos pēc pacienta telefona numura.</p>
+<h3>Procesa apraksts</h3>
+<p>No Enreach kontaktcentra (KC) pacientam tiek nosūtītas SMS.</p>
+<p>SMS dati tiek izgūti no Enreach sistēmas un ir aplūkojami AB vietās:</p>
+<p>Pacients-&gt; Saziņa ar pacientu cilnē-&gt; Izejošie;</p>
+<p>Apziņošanas audits-&gt; Izejošie.</p>
+<p>Ziņas no KC netiek rādītas:</p>
+<p>Kalendāra pieraksts-&gt; Saziņa ar pacientu cilnē-&gt; Izejošie (tiek rādītas tikai ziņas ar PIN, ziņas no KC nerāda);</p>
+<p>Mani pacienti-&gt; Pieraksti-&gt;  Saziņa ar pacientu ikona-&gt;  Izejošie(tiek rādītas tikai ziņas ar PIN, ziņas no KC nerāda).</p>
+<h3>Izmaiņas iestatījumos</h3>
+<p>Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; MSG papildināts ar jaunu iestatījumu &quot;Periods, par kuru pārbaudīt no arējās sistēmas nosūtītus izejošus ziņojumus (minūtes); vesels skaitlis, pēc noklusējuma nav iestatīts (0):</p>
+<p>Iestatījums &quot;Periods, par kuru pārbaudīt no arējās sistēmas nosūtītus izejošus ziņojumus (minūtes)&quot;</p>
+<p>Ja ir iestatīta 0 vai Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; Izmantotais īsziņu sūtīšanas serviss nav Enreach Latvia, tad KC nosūtīto SMS izgūšana uz AB nenotiek.</p>
+<h3>Izmaiņas funkcionalitātē</h3>
+<p>Izveidots jauns risinājums Enreach Kontaktcentra izejošo SMS datu saņemšanai no Enreach Latvia.</p>
+<p>Izveidoti jauns serviss un scheduleris no Enreach Kontaktcentra nosūtīto SMS datu izgūšanai.</p>
+<h4>No Enreach KC nosūtīto ziņu saraksta izgūšanas process</h4>
+<p>Schedulera uzdevums ar iestatīto periodiskumu izsauc servisu, kas izsauc Enreach Latvia GET metodi GET /api/his/cc_sms/, kurai padod parametrus izejošo SMS datu atlasei. Dati tiek izgūti par laika periodu, kas ir iestatīts Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; MSG-&gt; &quot;Periods, par kuru pārbaudīt no arējas sistēmas nosūtītus izejošus ziņojumus (minūtes)&quot;.</p>
+<h4>cc_sms vaicājums</h4>
+<pre><code>GET vaicājuma adrese veidojas no Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG-&gt; &quot;Adrese&quot; iestatījumā:</code></pre>
+<p>Iestatījums &quot;Adrese&quot;</p>
+<p>Header:</p>
+<p>Authorizations: bearer token. Tokena vērtība no Administrēšana-&gt; Iestatījumi(AB)-&gt; Iestatījumi-&gt; EXTMSG sadaļā &quot;API atslēga&quot; iestatījumā:</p>
+<p>Iestatījums &quot;Api atslēga&quot;</p>
+<p>cc_sms vaicājumā tiek padoti argumenti:</p>
+<pre><code>{</code></pre>
+<p>&quot;datetime_from&quot;: &quot;2025-02-11T08:00:00&quot;,</p>
+<p>&quot;datetime_till&quot;: &quot;2025-02-11T08:06:00&quot;</p>
+<p>}</p>
+<p>kas veidojas, izmantojot iestatījumu &quot;Periods, par kuru pārbaudīt no arējās sistēmas nosūtītus izejošus ziņojumus (minūtes)&quot; (veidots līdzīgi esošam ienākošo ziņu pārbaudes algoritmam).</p>
+<p>AB nodrošina Enreach Latvia metodes izsaukuma un atbildes auditēšanu un atgriezto kļūdu apstrādi.</p>
+<h4>Atbilde</h4>
+<p>Enreach Latvia sistēma izpilda saņemto no AB vaicājumu un atgriež atbildi, kas satur atlasīto SMS sarakstu:</p>
+<p>Atbildes piemērs</p>
+<p>AB nodrošina Enreach Latvia metodes izsaukuma un atbildes auditēšanu un atgriezto kļūdu apstrādi.</p>
+<p>AB veic saņemto īsziņu saraksta apstrādi un saglabā saņemto SMS datus AB.</p>
+<h4>Datu saglabāšana</h4>
+<p>Izgūti dati tiek saglabāti AB izejošu paziņojumu tabulā (Rīki-&gt; Apziņošanas audits-&gt; Izejošie). Ja izgūtas SMS sms_id ir atrasta Rīki-&gt; Apziņošanas audits-&gt; Izejošie, tad ieraksts tiek atjaunots ar izgūtiem datiem. Ja izgūtas SMS sms_id ir atrasta Rīki-&gt; Apziņošanas audits-&gt; Izejošie nav atrasta, tad tiek pievienots jauns ieraksts:</p>
+<p>Datu saglabāšana AB izejošu paziņojumu tabulā (Rīki-&gt; Apziņošanas audits-&gt; Izejošie)</p>
+<p>Informācijas sistēmas Ārsta Birojs</p>
+<p>AB Integrācija ar Robotizēto zvanu sistēmām. Apziņošanas rezultāti.</p>
+<p>Risinājuma rokasgrāmata</p>
+<p>Versija 1.4</p>
+<h1>Dokumenta izmaiņas</h1>
+<h1>Saturs</h1>
+<h1>Vispārīgi</h1>
+<h2>Esošā situācija</h2>
+<p>IS Ārsta Birojs (turpmāk AB) izveidota funkcionalitāte, kura ļauj saņemt un apstrādāt Zvanu centru robotizēto klientu (turpmāk: Pacients) apzvanīšanas rezultātus.</p>
+<h2>Risinājuma mērķis</h2>
+<p>Izstrādāts universālais API integrācijas risinājums, kas nodrošina Zvanu centra robotizēto klientu apzvanīšanas rezultātu datu saņemšanu un turpmāko apstrādi AB.</p>
+<p>Neskaitot datu apmaiņu, risinājums:</p>
+<p>saņem informāciju par zvana rezultātiem un saglabā to tabulas veida formā;</p>
+<p>ļauj apstrādāt pieraksta atcelšanu automātiskā režīmā vai manuālā režīmā;</p>
+<p>ļauj lietotājiem apstrādāt rezultātus, kas nav “Atcelts” manuālā režīmā;</p>
+<p>nodrošina tehniskās apstrādes rezultāta saglabāšanu Apziņošanas žurnālā (Ienākošie cilnē).</p>
+<h2>Izejošo zvanu kalendāra pierakstu datu izgūšana no AB</h2>
+<p>Izejošo zvanu kalendāra pierakstu datu izgūšana no AB aprakstīta dokumentā: Integrācija ar Robotizēto zvanu sistēmām.</p>
+<h2>AB versija</h2>
+<p>Risinājumā aprakstītā funkcionalitāte ir pieejama no AB versijas 5.34.</p>
+<h2>Izmantojamie ABX moduļi</h2>
+<p>Risinājumā tiek izmantota ABX moduļu EXTAB, MSG, EXTMSG, EXTADM, INC, PAT, SYS, EHR, DAM, CAL funkcionalitāte.</p>
+<p>Moduļiem jābūt licencētiem.</p>
+<h1>. Risinājuma apraksts</h1>
+<h2>Funkcionalitātes apraksts</h2>
+<p>Zvanu centra robotizēto zvanu sistēma ar noteikto periodiskumu izgūst no AB Kalendāra pierakstus (risinājums ir aprakstīts: ).</p>
+<p>Zvanu centra robotizēto zvanu sistēma veic pacientu robotizētu apzvanīšanu.</p>
+<p>Zvanu centra robotizēto zvanu sistēma ar noteikto periodiskumu izsauc AB integrācijas POST metodi, kurai tiek padots datu saraksts ar robotizēto zvanu klientu apzvanīšanas rezultātiem.</p>
+<p>AB integrācijas POST metode nodrošina paziņojumu saglabāšanu Rīki -&gt; Apziņošanas rezultāti formā. Ja ir iestatīta automātiskā apzvanīšanas rezultātu apstrāde EXTAB atbilstošā modulī (piemēram Kalendārā), atjauno datus atbilstoši saņemtam apzvanīšanas rezultātam.</p>
+<p>AB integrācijas POST metode ieraksta datu saņemšanas rezultātus AB tabulā [MSG].[MessageRecieved].</p>
+<p>AB lietotājs aplūko saņemtos datus Rīki-&gt;Apziņošanas rezultāti formā. Nepieciešamības gadījumā lietotājs veic ar tiem nepieciešamās darbības. Piemēram, lietotājs var sazvanīties ar pacientu, kurš nav apstiprinājis vizīti,  atcēlis to, noraidīja zvanu vai vēlas, lai ar viņu sazinās, kā arī, ja robotizētas apzvanīšanas rezultāts bija kļūda. Lietotājs arī var atvērt Kalendāro pierakstu tieši no Apziņošanas rezultātu formas un veikt nepieciešamās izmaiņas pierakstā.</p>
+<h2>Izmaiņas iestatījumos</h2>
+<h3>Robotizēto zvanu centrāle</h3>
+<p>Pievienots jauns iestatījums Administrēšana -&gt; Iestatījumi -&gt; Ziņapmaiņa ar jaunu iestatījumu grupu ‘Robotizēto zvanu centrāle’. Iestatījumu grupā ir iestatījums ‘Automātiski apstrādāt zvanu rezultātus (Globāls)’. Pēc noklusējuma izslēgts:</p>
+<p>Iestatījums ‘Automātiski apstrādāt zvanu rezultātus (Globāls)’</p>
+<h3>Ienākošo ziņojumu apstrāde</h3>
+<p>Administrēšana - &gt; Iestatījumi(AB) -&gt; Iestatījumi -&gt; Lietotāju iestādes -&gt; MSG -&gt; ‘Ienākošo ziņojumu apstrāde’. Pirmā lauka izvēlnē papildinātā ar vērtību ‘Zvans’, otrai jābūt ‘^CAL’ un trešā jābūt ‘EXTAB’:</p>
+<p>MSG iestatījumi</p>
+<p>Pēc AB versijas 5.44 jāaizpilda Administrēšana - &gt; Iestatījumi(AB) -&gt; Iestatījumi -&gt; Lietotāju iestādes -&gt; EXTMSG -&gt;Izmantotais īsziņu sūtīšanas serviss:</p>
+<p>EXTMSG iestatījumi</p>
+<h3>Atļaujas</h3>
+<p>Lietotāju grupai, kas lieto formu ‘Apziņošanas rezultāti’ jābūt atļaujai ‘Apziņošanas rezultāti’:</p>
+<p>Atļauja ‘Apziņošanas rezultāti’no v.5.36</p>
+<p>Līdz versijai 5.36 tiesība saucas:</p>
+<p>Atļauja ‘Apziņošanas rezultāti’ pirms v.5.36</p>
+<h3>Klasifikatori</h3>
+<p>Kopš versijas 5.37 Klasifikatori-&gt; AB papildināts ar EXTMSG sadaļu.</p>
+<p>EXTMSG sadaļā izveidots &#x27;Ārējo pakalpojumu sniedzēji&#x27; klasifikators:</p>
+<p>&#x27;Ārējo pakalpojumu sniedzēji&#x27; klasifikators</p>
+<p>Ārējo pakalpojumu sniedzēju klasifikatora sākotnējas datu aizpildīšanai (liekot AB versiju 5.37) izveidots SQL skripts InsertServiceProviderFINAL (pievienots pie uzdevuma 50121).</p>
+<p>Turpmāk, pieslēdzot jauno robotizēto zvanu risinājuma pakalpojumu sniedzēju:</p>
+<p>jaunam pakalpojuma sniedzējam jāizveido ierakstu &#x27;Ārējo pakalpojumu sniedzēji&#x27; klasifikatorā (gadījumā ja tāda vēl nav);</p>
+<p>pakalpojuma sniedzējam jāpaziņo atbilstošo Ārējo pakalpojumu sniedzēja kodu un nosaukumu, kurus sniedzējam jāizmanto argumentos ServiceProviderCode un ServiceProviderDisplayName veicot metodes CallInfoResultListSave vaicājumus.</p>
+<h2>Izmaiņas funkcionalitāte</h2>
+<h3>Forma Apziņošanas rezultāti</h3>
+<p>Izveidota jauna ABX lietotāju forma Riki -&gt; Apziņošanas rezultāti:</p>
+<p>Apziņošanas rezultāti forma</p>
+<h4>Formas Apziņošanas rezultāti sastāvs</h4>
+<h5>Filtru josla</h5>
+<p>Filtru josla nodrošina datu filtrāciju pēc:</p>
+<p>Apstrādāts</p>
+<p>(Filtrācija pēc tabulas kolonnas ‘Apstrādāts’).</p>
+<p>Izvēles rūtiņa ar trim vērtībām: Visi/Apstrādāti/Nav apstrādāti.</p>
+<p>- Tiek atlasīti tikai neapstiprinātie pieraksti;</p>
+<p>- Tiek atlasīti tikai apstiprinātie pieraksti;</p>
+<p>- Tiek atlasīti visi pieraksti.</p>
+<p>Pēc noklusējuma: ‘Nav apstrādāti’.</p>
+<p>Saņemšanas datums</p>
+<p>Datumu diapazons no – līdz (pēc noklusējuma – šodiena);</p>
+<p>Kalendāra pieraksta datums</p>
+<p>Datumu diapazons no – līdz (pēc noklusējuma – tukši);</p>
+<p>Pacients</p>
+<p>Pacienta meklēšanas lauks (pēc noklusējuma – tukšs);</p>
+<p>Apziņošanas veids (kopš 5.36 versijas)</p>
+<p>Apziņošanas veids</p>
+<p>Uzlecošais saraksts. Pēc noklusējuma tukšs (visi veidi).</p>
+<p>Apziņošanas rezultāta</p>
+<p>Apziņošanas rezultāts</p>
+<p>Saraksts ar izvēlēm. Izvēles vērtības:</p>
+<p>Apstiprināts;</p>
+<p>Nav apstiprināts;</p>
+<p>Atcelts;</p>
+<p>Noraidīts;</p>
+<p>Sazināties ar pacientu;</p>
+<p>Kļūda;</p>
+<p>Nosūtīts - (SMS tika nosūtīta uz SMS serveri, kopš versijas 5.36);</p>
+<p>Piegādāts - (SMS tika piegādāta pacientam, kopš versijas 5.36);</p>
+<p>Atbildēts - (Saņemta pacienta atbildes SMS, kopš versijas 5.36).</p>
+<p>Pēc noklusējuma ieķeksēti visi, izņemot ‘Apstiprināts’.</p>
+<p>Izvēles rūtiņa ‘Atzīmēt visus/nevienu’, kuru ieķeksējot, tiek ieķeksēti/atķeksēti visi Zvanu rezultāti.</p>
+<p>Filtrācija pēc kolonnas ‘Apziņošanas rezultāts’.</p>
+<p>Ārsts</p>
+<p>Ārsta meklēšanas lauks (pēc noklusējuma – tukšs);</p>
+<p>Filiāles</p>
+<p>Filiāles izvēles lauks (pēc noklusējuma – tukšs);</p>
+<h5>‘Apziņošanas rezultāti’ formas tabula</h5>
+<p>Formas ‘Apziņošanas rezultāti’ tabulas rindas atspoguļo automātiskās apzvanīšanas rezultātus. Rindas tiek pievienotas, saņemot apzvanīšanas datus no Integrācijas risinājuma ar robotizēto zvanu centru (Integrācijas ap[rakstu skat. zemāk).</p>
+<p>‘Apziņošanas rezultāti’ formas tabulas rindas sastāv no kolonnām. Būtiskāko kolonnu apraksts(katram lietotājam kolonnu secība var būt cita):</p>
+<p>Apstrādāts</p>
+<p>Izvēles rūtiņa. Ja ir ieķeksēta, tas nozīmē, ka zvana rezultāts ir apstrādāts. Lietotājs var mainīt kolonnas vērtību, nospiežot pogu Apstrādāts, kura atrodas zem tabulas;</p>
+<p>Apziņošanas rezultāts</p>
+<p>Apziņošanas rezultāts var būt viens no:</p>
+<p>Apstiprināts;</p>
+<p>Nav apstiprināts;</p>
+<p>Atcelts;</p>
+<p>Noraidīts;</p>
+<p>Sazināties ar pacientu;</p>
+<p>Kļūda.</p>
+<p>Tiek aizpildīts no integrācijas ar robotizēto zvanu centru;</p>
+<p>Pieraksts dzēsts</p>
+<p>Izvēles rūtiņa. Ja ir ieķeksēta, tas nozīmē, ka Kalendāra pieraksts ir dzēsts;</p>
+<p>Filiāle</p>
+<p>Iestādes filiāles, kurā ir pieraksta kods un nosaukums;</p>
+<p>Ārsts</p>
+<p>Kalendāra pieraksta ārsts;</p>
+<p>Kopš versijas 5.36 kolonnas saturs papildināts ar specialitātes kodu un specialitātes nosaukumu. Kolonnas vērtība sastāv no: Ārsta vārds Ārsta uzvārds (Ārsta personas kods), Ārsta specialitātes kods, Ārsta specialitātes nosaukums (vērtības no atbilstoša kalendāra pieraksta ārsta datiem).</p>
+<p>Pieraksts no un Pieraksts līdz</p>
+<p>Kalendāra pieraksta sākuma un beigu datums un laiks;</p>
+<p>Pacients</p>
+<p>Apzvanīta pacienta vārds, uzvārds, personas kods (bez svītras);</p>
+<p>Pacienta mobilais telefons</p>
+<p>Pacienta mobilā telefona numurs, uz kuru veikts zvans;</p>
+<p>Saņemšanas laiks</p>
+<p>Apziņošanas rezultāta saņemšanas laiks. Tiek aizpildīts no integrācijas ar robotizēto zvanu centru;</p>
+<p>Ziņas ārējais identifikators</p>
+<p>Zvanu centra sistēmas unikāls identifikators. Tiek aizpildīts no integrācijas ar robotizēto zvanu centru;</p>
+<p>Apziņošanas veids</p>
+<p>Apziņošanas veids šī risinājuma ietvaros vienmēr ir ‘Zvans’;</p>
+<p>Pieraksta virsraksts</p>
+<p>Kalendāra pieraksta virsraksts, kas sastāv no pacienta vārda, uzvārda un personas koda (ar svītru);</p>
+<p>Nosūtīšanas laiks (kopš versijas 5.36)</p>
+<p>Formāts: DD.MM.GGGG SS:MM.</p>
+<p>Vērtība:</p>
+<p>Rindām, kuriem ‘Apziņošanas veids’ ir SMS, SMS nosūtīšanas datums;</p>
+<p>Rindām, kuriem ‘Apziņošanas veids’ ir Zvans, tas pats ka kolonnā ‘Saņemšanas laiks’.</p>
+<p>Uzklikšķinot uz tabulas rindas ar dubultklikšķi, atvērsies atbilstošs AB objekts. Risinājuma ievaros tas ir kalendāra pieraksts. To pašu var sasniegt, nospiežot pogu ‘Atvērt pierakstu’, kura atrodas zem tabulas.</p>
+<h5>Formas pogas</h5>
+<p>Poga</p>
+<p>Atjauno tabulas saturu (Redzama tabulas pilnekrāna režīmā).</p>
+<p>Poga</p>
+<p>atver atbilstošu AB objektu. Risinājuma ievaros tas ir kalendāra pieraksts.</p>
+<p>Poga</p>
+<p>kuru nospiežot, kolonnā Apstrādāts tiek ieķeksēta/atķeksēta atbilstošam ierakstam.</p>
+<h2>SMS apziņošanas rezultāti</h2>
+<p>Kopš versijas 5.36 formas tabulas aizpildīšana papildināta ar saņemto SMS datiem, kas notiek pie kalendāra pieraksts atgādinājuma SMS nosūtīšanas (vienlaicīgi ar rindu ielikšanu Riki-&gt;Apziņošanas žurnāls-&gt;Apziņošana-&gt;Izejošie) un rindu atjaunošanu pie SMS saņemšanas, statusa maiņas vai kļūdas:</p>
+<p>Formas aizpildīšana ar saņemto SMS datiem</p>
+<h2>Apzvanīšanas rezultātu saņemšana no Integrācijas ar robotizēto zvanu centru</h2>
+<h3>Vispārīgi</h3>
+<p>Pieprasījumi no robotizēto zvanu sistēmas un AB tiek padoti ar POST metodi JSON formātā. Dati UTF-8 formātā.</p>
+<p>Zvanu centra sistēma, lai nodotu uz AB apzvanīšanas rezultātu datus:</p>
+<p>Jāautentificējas AB, izmantojot AuthorizeUser REST API.</p>
+<p>Postman piemērs (adrese un argumentu Args vērtības būs precizēti izstrādes laikā):</p>
+<p>https://ab4.meditec.local:7005/ExternalAB.svc/AuthorizeUser</p>
+<pre><code>{&quot;Args&quot;:{&quot;UserName&quot;:&quot;ai&quot;, &quot;Password&quot;:&quot;7F5AB484-99BF-4B80-98B7-0EED70BAE26D&quot;, &quot;ContractCode&quot;:&quot;ABX_35991&quot;}}</code></pre>
+<pre><code>{</code></pre>
+<p>&quot;Result&quot;: {</p>
+<p>&quot;SessionKey&quot;: &quot;863c6785-0e30-4ea8-8944-280bff816e8a&quot;},</p>
+<p>&quot;ErrorCode&quot;: null,</p>
+<p>&quot;ErrorText&quot;: null,</p>
+<p>&quot;WarningText&quot;: null,</p>
+<p>&quot;SessionEndTime&quot;: null</p>
+<p>}</p>
+<p>Autentifikācijā izmantojamam AB lietotājam papildus jābūt lomu atļaujām:</p>
+<p>Lomu atļaujas</p>
+<p>2.	Ja autentifikācija bija veiksmīga, Zvanu centra sistēma veic apzvanīšanas rezultātu datu nodošanas metodes CallInfoResultListSave vaicājumu, padodot kā parametru no autentifikācijas iegūto sesijas atslēgu (SessionKey) un citus argumentus.</p>
+<p>3.	Ja metodes CallInfoResultListSave izpilde bija veiksmīga (netika atgriezta kļūda), tad Zvanu centra sistēma atzīmē kā kalendāra pieraksta (arguments ABObjectId) apzvanīšanas rezultāts tika nodots uz AB un atkārtoti šim kalendāra pierakstam datus uz AB vairs nav jāpadod.</p>
+<h3>Integrācijas metodes</h3>
+<p>Metožu adreses</p>
+<h3>AB mikroserviss</h3>
+<p>Izveidots jauna metode CallInfoResultListSave – Zvana rezultātu datu nodošanas pieprasījums.</p>
+<h4>CallInfoResultListSave metode</h4>
+<p>CallInfoResultListSave metode</p>
+<h4>Pieprasījums</h4>
+<p>CallInfoListRequest pieprasījums</p>
+<h4>Pieprasījuma argumenti</h4>
+<p>CallInfoResultListSaveArgs pieprasījuma argumenti</p>
+<h4>CallInfoResultListSaveResponse atbilde</h4>
+<p>CallInfoResultListSaveResponse pieprasījuma atbilde</p>
+<h4>Audits</h4>
+<p>Integrācijas metožu izsaukumi, vaicājumi, atbildes un to parametri, kā arī integrācijas kļūdas auditējas Auditā DB EXTAB tabulā.</p>
+<h4>Kļūdu apstrāde</h4>
+<h5>Integrācijas kļūdas</h5>
+<p>Ja izpildes laikā notikusi integrācijas kļūda, tad:</p>
+<p>Audita DB EXTAB tabula tiek papildināta ar jaunu audita ierakstu, kas satur informāciju par pieprasījumu;</p>
+<p>Atbildes (*Response) metodes atgriež kļūdas informācijas laukos ErrorCode un ErrorText (skat. tabulā zemāk).</p>
+<p>Kopš versijas 5.37 CallInfoResultListSave rezultātu apstrāde papildināta ar kļūdu kods V74, paziņojums: &#x27;Pieprasījuma arguments nav atrasts Ārējo pakalpojumu sniedzēju klasifikatorā&#x27;. Kļūda tiek atgriezta gadījumā ja argumentā ServiceProviderCode vai/un ServiceProviderDisplayName vai/un vērtība nav atrasta Ārējo pakalpojumu sniedzēju klasifikatora.</p>
+<p>Kļūdu paziņojumi</p>
+<p>Ja notikusi kļūda, pēc kuras turpmāka izpilde var turpināties, tad:</p>
+<p>Audita DB jāpapildina ar jaunu audita ierakstu, kas satur informāciju par pieprasījumu;</p>
+<p>Atbildes (*Response) metodēm jāatgriež kļūdu informācija laukā WarningText.</p>
+<h5>Kļūda pēc kuras turpmāka izpilde nav iespējama</h5>
+<p>Ja notikusi kļūda, kura padara turpmāko izpildi neiespējamu, tad kļūda tiek ierakstīta AB kļūdu DB.</p>
+<h4>Tabulas rindu pievienošanas process</h4>
+<p>Dati ‘Apziņošanas rezultāti’ formas tabulā tiek papildināti tikai no integrācijas iesūtītiem datiem (skat. aprakstu augstāk).</p>
+<p>Ja Zvana rezultāts ir ‘Atcelts’ (iegūtā integrācijas argumenta CallResult vērtība ir ‘Atcelts’):</p>
+<p>Ja apzvanīšanas rezultāti saņemti no Integrācijas bez kļūdām un ir ieslēgts iestatījums ‘Automātiski apstrādāt zvanu rezultātus’, tad:</p>
+<p>Vadoties pēc iegūto argumentu ABObjectId (pacienta pieraksta unikāls identifikators) un PatientMobilePhone (telefona numurs), kalendāra pierakstu atzīmē kā dzēstu, ja iegūtais ABObjectId sakrīt ar kalendāra pieraksta ABObjectId un kalendāra pierakstā esošā pacienta mob_phone sakrīt ar padoto mobilā telefona numuru (no numura izņemam + un tukšumu);</p>
+<p>Attiecīgā kalendāra pieraksta Description laukā galā tiek pieliekts teksts ‘Pieraksts dzēsts, ienākošais zvans dd.MM.yyyy hh:mm’. Ja description laukā jau ir vērtība, šī vērtība tiek pielikta jaunā rindā. Nekā citādi kalendāra pieraksta atcelšanas status netiek apstrādāts;</p>
+<p>Analoģiski SMS apstrādei MSG modulim tiek atgriezts apstrādes rezultāts - ja ieraksts tika atrasts un labots, tad Ok (piemēram - 0), ja ieraksts atbilstoši schd_ID un telefona numurs netika atrasts – kļūda;</p>
+<p>Informācija par pieraksta dzēšanu tiek attēlota pieraksta cilnē &quot;Pieraksta vēsture&quot; :</p>
+<p>Dzēšanas statusa attēlošana pieraksta vēstutē</p>
+<p>Atrastam pēc ABObjectId Kalendāra pierakstam tiek pievienots jauns ieraksts Apziņošanas rezultāti formas tabulā.</p>
+<p>Pievienojot ierakstu Apziņošanas rezultāti formai, notiek validācija par zvanu dubultniekiem tabulā.</p>
+</main>
+</body>
+</html>

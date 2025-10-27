@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dokumentu aprites modulis (DAM) – versija 8.0</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 1000px; }
+    h1, h2, h3 { color: #003366; }
+    ul, ol { padding-left: 20px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #f0f4f8; }
+    p.note { background: #f8f8f8; padding: 10px; border-left: 4px solid #003366; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dokumentu aprites modulis (DAM) – versija 8.0</h1>
+
+    <section>
+      <h2>1. Ievads</h2>
+      <p><strong>Dokumentu aprites modulis (DAM)</strong> ir integrēta Ārsta Biroja daļa, kas nodrošina dokumentu elektronisko sagatavošanu, nosūtīšanu un apstrādi starp ārstniecības iestādēm un e-veselības sistēmu (E-veselība).</p>
+      <p>Versijā <strong>v8.0</strong> ieviestas būtiskas izmaiņas datu validācijā, e-paraksta atbalstā un dokumentu pārvaldības procesā.</p>
+    </section>
+
+    <section>
+      <h2>2. Galvenās izmaiņas versijā 8.0</h2>
+      <ul>
+        <li>Uzlabota dokumentu nosūtīšanas stabilitāte uz e-veselību.</li>
+        <li>Pievienota automātiska kļūdu paziņojumu reģistrācija ar iemesla aprakstu.</li>
+        <li>Ieviests jauns <strong>parakstīšanas statuss</strong> – “Parakstīts ārpus sistēmas”.</li>
+        <li>Papildināta atskaite par dokumentu nosūtījumiem (ar kolonnām: statuss, lietotājs, nosūtīšanas datums).</li>
+        <li>Ieviesta iespēja nosūtīt dokumentus fonā (Background Send) bez loga bloķēšanas.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Jaunā darba plūsma</h2>
+      <p>Dokumentu aprite tagad sastāv no šādiem galvenajiem soļiem:</p>
+      <ol>
+        <li><strong>Dokumenta sagatavošana</strong> – ārsts vai reģistratūra aizpilda dokumentu.</li>
+        <li><strong>Parakstīšana</strong> – lietotājs var parakstīt ar e-parakstu vai atzīmēt “Parakstīts ārpus sistēmas”.</li>
+        <li><strong>Nosūtīšana</strong> – dokumentu var sūtīt manuāli vai automātiski fonā.</li>
+        <li><strong>Statusa saņemšana</strong> – e-veselība atgriež apstiprinājumu vai kļūdas paziņojumu.</li>
+      </ol>
+      <p>Visi statusi tiek saglabāti sistēmas tabulā <code>DAM_DocumentStatusLog</code>.</p>
+    </section>
+
+    <section>
+      <h2>4. Jaunās funkcijas</h2>
+
+      <h3>4.1. Dokumentu parakstīšana ārpus sistēmas</h3>
+      <p>Ja ārsts dokumentu ir parakstījis papīra formā vai ar citu ārēju rīku, sistēmā jāatzīmē statuss <strong>“Parakstīts ārpus sistēmas”</strong>. Šāds dokuments tiks iekļauts e-veselības nosūtīšanas sarakstā, bet netiks atvērts e-paraksta validācijai.</p>
+
+      <h3>4.2. Fona nosūtīšanas režīms</h3>
+      <p>Jaunā funkcija <strong>Background Send</strong> ļauj nosūtīt dokumentus e-veselībai fonā, netraucējot lietotāja darbu. Nosūtīšanas progress redzams sadaļā <strong>Dokumentu statuss → Fona procesi</strong>.</p>
+
+      <h3>4.3. Uzlabota kļūdu diagnostika</h3>
+      <p>Sistēma tagad detalizēti reģistrē kļūdas ar tipiem:</p>
+      <ul>
+        <li><strong>Valīdācijas kļūdas</strong> (piem., trūkst obligātais lauks)</li>
+        <li><strong>Autentifikācijas kļūdas</strong> (nav e-veselības tokena)</li>
+        <li><strong>Komunikācijas kļūdas</strong> (tīkla savienojuma problēma)</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Pārskati un atskaites</h2>
+      <p>Versijā 8.0 pieejamas šādas atskaites:</p>
+      <table>
+        <thead>
+          <tr><th>Atskaite</th><th>Apraksts</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>DAM001</strong></td><td>Dokumentu nosūtījumu apkopojums pēc statusa un datuma</td></tr>
+          <tr><td><strong>DAM002</strong></td><td>Neizsūtīto dokumentu saraksts ar kļūdu iemesliem</td></tr>
+          <tr><td><strong>DAM003</strong></td><td>Dokumentu vēsture – sūtījumu hronoloģija pa lietotājiem</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>6. Sistēmas konfigurācijas izmaiņas</h2>
+      <ul>
+        <li>Pievienots jauns parametrs: <strong>AllowOfflineSign</strong> (ļauj marķēt dokumentu kā parakstītu ārpus sistēmas).</li>
+        <li>Jauns konfigurācijas fails: <strong>dam_background.config</strong> – satur nosūtīšanas fona procesu parametrus.</li>
+        <li>Pievienota jauna datu tabula: <code>DAM_ErrorLog</code>, kur glabājas kļūdu tehniskā informācija.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>7. Versijas saderība</h2>
+      <p>Šī DAM versija ir paredzēta <strong>Ārsta Biroja 8.0</strong> un jaunākām sistēmas versijām.</p>
+      <p>Saderīga ar:</p>
+      <ul>
+        <li>SQL Server 2016 un jaunākiem</li>
+        <li>.NET Framework 4.8</li>
+        <li>Windows Server 2016 / Windows 10</li>
+      </ul>
+      <p class="note">Vecākām versijām (< 7.8) nepieciešama konfigurācijas failu saskaņošana ar Meditec atbalstu.</p>
+    </section>
+
+    <footer>
+      <p><em>SIA “Meditec” © 2025. Visas tiesības aizsargātas.</em></p>
+    </footer>
+  </main>
+</body>
+</html>

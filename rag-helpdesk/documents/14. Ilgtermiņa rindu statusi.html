@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ilgtermiņa rindu statusi – Instrukcija</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 1000px; }
+    h1, h2, h3 { color: #003366; }
+    ul, ol { padding-left: 20px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #f0f4f8; }
+    p.note { background: #f8f8f8; padding: 10px; border-left: 4px solid #003366; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ilgtermiņa rindu statusi</h1>
+
+    <section>
+      <h2>1. Ilgtermiņa rindu statusi</h2>
+      <p>Klasifikators atrodams sadaļā: <strong>Klasifikatori → Stacionārs → Ilgtermiņa rindu statusi</strong>.</p>
+      <p>Redaktors nodrošina ilgtermiņa rindas statusu klasifikatora uzturēšanu. Šie dati tiek izmantoti ilgtermiņa rindu modulī.</p>
+
+      <h3>Obligāti aizpildāmie lauki</h3>
+      <ul>
+        <li><strong>Kods</strong></li>
+        <li><strong>Nosaukums</strong></li>
+        <li><strong>Krāsa</strong> – krāsa, kādā attēlo ierakstus ilgtermiņa rindu sarakstā.</li>
+      </ul>
+
+      <h3>Neobligātie lauki</h3>
+      <ul>
+        <li><strong>Nav aktīvs</strong> – norāda, ka statuss kļuvis neaktuāls. Šis statuss nebūs pieejams jaunā ierakstā, taču saglabāsies iepriekšējos.</li>
+        <li><strong>Validēt statusa atkārtotu piešķiršanu</strong> – ja ieķeksēts, tiek veikta pārbaude, lai pacients nevarētu atkārtoti iestāties rindā ar to pašu statusu vienam rindas veidam.</li>
+      </ul>
+
+      <p class="note">Vienādības kritēriji: pacients + rindas veids + aktuālais statuss (pēc datuma – jaunākais) nav tas, kas ar ķeksi.</p>
+    </section>
+
+    <section>
+      <h2>2. Ilgtermiņa rindu veidi</h2>
+      <p>Klasifikators atrodams sadaļā: <strong>Klasifikatori → Stacionārs → Ilgtermiņa rindu veidi</strong>.</p>
+      <p>Šis redaktors nodrošina rindu veidu klasifikatora uzturēšanu, kas tiek izmantoti ilgtermiņa rindu modulī.</p>
+      <ul>
+        <li><strong>Kods</strong></li>
+        <li><strong>Nosaukums</strong></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Ilgtermiņa rindas</h2>
+      <p>Izvēlne: <strong>Resursi → Ilgtermiņa rindas</strong></p>
+      <p>Šeit tiek veidots pacientu rindu saraksts, kuri pieņemti operāciju rindā. Meklēšana iespējama pēc šādiem parametriem:</p>
+      <ul>
+        <li>Rindas statuss, veids</li>
+        <li>Slimokase</li>
+        <li>Operācijas datums</li>
+        <li>Pēdējās labošanas datums</li>
+        <li>Statusa uzstādīšanas datums</li>
+        <li>Rindā uzņemšanas datums</li>
+        <li>Pacienta un ārsta personas dati</li>
+        <li>Plānotais operācijas gads un ceturksnis</li>
+        <li>Plānotā dinamiskā novērošana</li>
+        <li>Iebraukuma datums</li>
+        <li>Maksas pacients</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Jauna rindas ieraksta veidošana</h2>
+      <p>Lai izveidotu jaunu ierakstu, nospiediet <strong>Jauns</strong>. Tiks atvērta cilne <strong>Rindas darba lapa</strong> ar iespēju pierakstīt pacientu operāciju rindā.</p>
+
+      <h3>Obligāti aizpildāmie lauki:</h3>
+      <ul>
+        <li><strong>Pacients</strong></li>
+        <li><strong>Operāciju rindu statuss</strong></li>
+        <li><strong>Operāciju rindas veids</strong></li>
+      </ul>
+
+      <p>Pēc vajadzības aizpildiet pārējos laukus un saglabājiet ierakstu.</p>
+
+      <h3>Papildiespējas</h3>
+      <ul>
+        <li><strong>Drukāt</strong> – iespēja atvērt Word šablonu.</li>
+        <li><strong>Dokumenti</strong> – cilne, kurā saglabājas visi ar darba lapu saistītie dokumenti.</li>
+        <li><strong>Kopēt</strong> – funkcija, lai ātri izveidotu vairākus ierakstus ar tiem pašiem pacienta datiem.</li>
+      </ul>
+
+      <p class="note">Ja iestatījumos ieķeksēts “Validēt statusa atkārtotu piešķiršanu”, tad kopējot formu ar šo statusu, cilnē Vēsture tiek pievienots statuss “Kopēts”, un tiek parādīts paziņojums, ja pacients mēģina iestāties rindā atkārtoti.</p>
+    </section>
+
+    <section>
+      <h2>5. Ilgtermiņa rindu pārskats un vēsture</h2>
+      <p>Ir iespējams vienlaicīgi atvērt vairākus rindas pierakstus dažādiem pacientiem – izvēlieties ierakstus sarakstā un spiediet <strong>Atvērt</strong>.</p>
+      <p>Esošo rindu sarakstu var <strong>eksportēt</strong> vai <strong>izdrukāt</strong> (piemēram, sērijveida vēstuļu sūtīšanai). Pirms eksportēšanas ieteicams sakārtot kolonnu <em>Pasta indekss</em>.</p>
+      <p>Atverot esošu ierakstu, iespējams mainīt tā statusu, piemēram, ja operācija tiek pārcelta. Šī informācija tiek saglabāta cilnē <strong>Vēsture</strong>, kur redzams lietotāja vārds, datums un veiktās izmaiņas.</p>
+    </section>
+
+    <section>
+      <h2>6. Cilne “Ilgtermiņa rindas” kalendārā</h2>
+      <p>Caur kalendāra pierakstu pieejama cilne <strong>Ilgtermiņa rindas</strong> ar pilnu meklēšanas filtru joslu.</p>
+      <p>Jaunas rindas darba lapas veidošana šeit ir ierobežota uz pieraksta pacientu. Pieeja iespējama lietotājiem ar tiesībām:</p>
+      <p><strong>Rīki → Kalendārs → Kalendārs → Ilgtermiņa rindas</strong></p>
+    </section>
+  </main>
+</body>
+</html>

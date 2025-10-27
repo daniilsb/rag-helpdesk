@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Anketēšana eVeselībasPunkts.lv – Lietošanas un konfigurācijas instrukcija</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 1000px; }
+    h1, h2, h3 { color: #003366; }
+    ul, ol { padding-left: 20px; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background: #f0f4f8; }
+    p.note { background: #f8f8f8; padding: 10px; border-left: 4px solid #003366; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Anketēšana eVeselībasPunkts.lv</h1>
+
+    <section>
+      <h2>1. Ievads</h2>
+      <p>Klientiem tiek piedāvāts anketēšanas risinājums, kas ļauj pacientam, pierakstoties eVeselībasPunktā, aizpildīt anketu ar informāciju, kas ir noderīga ārstam pirms vai vizītes laikā.</p>
+    </section>
+
+    <section>
+      <h2>2. Konfigurācija</h2>
+      <h3>2.1. Anketas jautājumi</h3>
+      <p>Klients iesniedz vēlamos jautājumus Klientu attīstības vadītājam (KAV), kurš tos piesaka <strong>Mantis</strong> sistēmā (projektā <em>AB_HD</em>). Klientu serviss (KS) tālāk izveido pieteikumu uz MediCloud (MC), lai pievienotu jautājumus.</p>
+
+      <h3>2.2. AB puses konfigurācija</h3>
+      <ol>
+        <li>Klasifikatori → Dokumenti/Faili → Failu veidi: pievienojiet <strong>PDF</strong>.</li>
+        <li>Administrēšana → Iestatījumi → Dokumentu konfigurēšana: dokumentu tipam “MC_FAILI” pievienojiet:
+          <ul>
+            <li>Ārējie šabloni – PDF (fails)</li>
+            <li>Pazīmes – Pacienta pievienotais dokuments eVp</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h3>2.3. Anketas izveide ārsta darba vietā EVP</h3>
+      <p>KS vai klients izveido anketu EVP admin panelī:</p>
+      <ol>
+        <li>EVP sākumlapā izvēlieties <strong>Atvērt ārsta darba vietu → Anketas → Izveidot jaunu anketu</strong>.</li>
+        <li>Ievadiet nosaukumu, spiediet <strong>+Pievienot jautājumu</strong>.</li>
+        <li>Pieejamie jautājumu veidi:
+          <ul>
+            <li>Teksta ievade (viena vai vairākas rindas)</li>
+            <li>Izvēles rūtiņas</li>
+            <li>Radio pogas</li>
+            <li>Datuma ievade</li>
+            <li>Automātisks aprēķins</li>
+          </ul>
+        </li>
+      </ol>
+      <p>Jautājumiem var noteikt obligātumu, aprakstus, redzamības nosacījumus un iespēju dublēt.</p>
+
+      <h3>2.4. Izveidotas anketas koriģēšana</h3>
+      <p>Sadaļā <strong>Anketas</strong> izvēlieties vajadzīgo anketu un cilnē <strong>Veidlapa</strong> veiciet korekcijas.</p>
+
+      <h3>2.5. Anketas saistība ar pakalpojumiem un speciālistiem</h3>
+      <p>Anketas iestatījumos var norādīt:</p>
+      <ul>
+        <li>Vai anketa ir redzama pieraksta procesā.</li>
+        <li>Kādiem pakalpojumiem un speciālistiem anketa ir pieejama.</li>
+        <li>Vai ārsts var veikt komentārus vai tikai apskatīt atbildes.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Anketas aizpildīšana</h2>
+      <p>Pierakstoties eVeselībasPunktā, pacientam tiek piedāvāta iespēja aizpildīt anketu. Pēc pieraksta to var aizpildīt sadaļā <strong>Mani pieraksti</strong>.</p>
+      <p>Pēc saglabāšanas parādās paziņojums par veiksmīgu aizpildi. Atbildes var rediģēt līdz vizītes sākumam, kā arī lejupielādēt PDF formātā.</p>
+    </section>
+
+    <section>
+      <h2>4. Aizpildītas anketas apskate Ārsta Birojā</h2>
+      <h3>4.1. Kalendāra pierakstā</h3>
+      <p>Pieraksta aprakstā redzama anketa ar saiti. Uzklikšķinot, ārsts var to atvērt, pievienot piezīmes vai izdrukāt.</p>
+
+      <h3>4.2. Pacienta cilnē “Faili”</h3>
+      <p>Aizpildītā anketa PDF formātā tiek saglabāta cilnē <strong>Faili</strong> un ir atverama ar dubultklikšķi.</p>
+
+      <h3>4.3. Ārsta darba vietā EVP</h3>
+      <p>Sadaļā <strong>Jautājumi</strong> redzams pacienta atbilžu statuss. Spiežot uz jautājuma, tiek attēlota diagramma vai saraksts ar atbildēm.</p>
+
+      <h3>4.4. Pacienta profilā pēc vizītes</h3>
+      <p>Pacients redz aizpildīto anketu sadaļā <strong>Dokumenti → Anketas</strong>. Ankete tiek uzskatīta par aizpildītu, ja ievadīti visi obligātie lauki.</p>
+    </section>
+
+    <section>
+      <h2>5. Atskaites un glabāšana</h2>
+      <p>Anketas dati tiek glabāti EVP datubāzē. Datus var apskatīt ārsts (caur saiti) un pacients (savos dokumentos).</p>
+      <p>Tiek reģistrēts, kurš aizpildījis un rediģējis anketu, saglabājot arī vēsturiskās vērtības (redzamas tikai datubāzē ar administratora piekļuvi).</p>
+    </section>
+
+    <section>
+      <h2>6. Rēķini un izmaksas</h2>
+      <h3>6.1. Rēķins</h3>
+      <p>MC sagatavo statistiku par aizpildītajām anketām līdz katra mēneša 5. datumam un nosūta KAV. KAV izraksta rēķinu klientam.</p>
+
+      <h3>6.2. Izmaksas</h3>
+      <table>
+        <thead>
+          <tr><th>Pakalpojums</th><th>Izmaksas</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1 aizpildīta anketa</td><td>0,20 EUR + PVN</td></tr>
+          <tr><td>Anketas izveide (Meditec)</td><td>79 EUR/h + PVN</td></tr>
+          <tr><td>Anketas izveide klienta admin panelī</td><td>Bez maksas</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p><em>SIA “Meditec” © 2025. Izstrādāja: Artūrs Gotlībs, Rīga.</em></p>
+    </footer>
+  </main>
+</body>
+</html>

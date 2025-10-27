@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tehniskās prasības Ārsta Biroja (ABX) serveriem un darba stacijām</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; max-width: 900px; }
+    h1, h2 { color: #003366; }
+    table { border-collapse: collapse; width: 100%; margin: 16px 0; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+    th { background: #f0f4f8; }
+    ul { padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Tehniskās prasības Ārsta Biroja (ABX) serveriem un darba stacijām</h1>
+
+    <section>
+      <h2>1. Tehniskās prasības AB serveriem</h2>
+
+      <h3>Ieteicamā konfigurācija</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Komponents</th>
+            <th>Apraksts</th>
+          </tr>
+          <tr>
+            <td><strong>Procesors</strong></td>
+            <td>Servera tipa procesors ar veiktspēju vismaz <strong>6000 punkti</strong> pēc <a href="http://cpubenchmark.net/cpu_list.php" target="_blank">Passmark Performance Test CPU Mark</a>. Ieteicams izvēlēties procesoru ar augstu kodolu takts frekvenci.</td>
+          </tr>
+          <tr>
+            <td><strong>RAM</strong></td>
+            <td>Vismaz <strong>16 GB</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Diska apjoms (HDD/SSD)</strong></td>
+            <td>Ne mazāk kā <strong>500 GB</strong>, vēlams SAS disks. Ieteicams nodrošināt <strong>RAID 1</strong> vai <strong>RAID 10</strong> aparatūras līmenī. Papildus vieta jāparedz datubāzes rezerves kopiju veidošanai.</td>
+          </tr>
+          <tr>
+            <td><strong>Operētājsistēma</strong></td>
+            <td><strong>Windows Server 2016</strong> vai jaunāka versija.</td>
+          </tr>
+          <tr>
+            <td><strong>Citi prerekvizīti</strong></td>
+            <td>
+              <ul>
+                <li>.NET Framework 4.8 vai jaunāks</li>
+                <li>Internet Information Services (IIS)</li>
+                <li>SQL Server 2016 Express</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. Tehniskās prasības AB WPF (darbastacijām)</h2>
+
+      <h3>Minimālā konfigurācija</h3>
+      <table>
+        <tbody>
+          <tr>
+            <th>Komponents</th>
+            <th>Apraksts</th>
+          </tr>
+          <tr>
+            <td><strong>Procesors</strong></td>
+            <td>Vismaz <strong>2500 punkti</strong> pēc <a href="http://cpubenchmark.net/cpu_list.php" target="_blank">Passmark Performance Test CPU Mark</a>. Vēlams izdalīts GPU ar <strong>DirectX 12</strong> atbalstu. Ieteicams vismaz Intel i5 (4. paaudze vai jaunāks).</td>
+          </tr>
+          <tr>
+            <td><strong>RAM</strong></td>
+            <td>Vismaz <strong>8 GB</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Displejs</strong></td>
+            <td><strong>1920×1080 (Full HD)</strong>, 32 bitu krāsas.</td>
+          </tr>
+          <tr>
+            <td><strong>Diska apjoms (HDD/SSD)</strong></td>
+            <td>Ne mazāk kā <strong>120 GB</strong>.</td>
+          </tr>
+          <tr>
+            <td><strong>Operētājsistēma</strong></td>
+            <td><strong>Windows 10</strong> (versija 21H1 vai jaunāka).</td>
+          </tr>
+          <tr>
+            <td><strong>Citi prerekvizīti</strong></td>
+            <td>
+              <ul>
+                <li>.NET Framework 4.8 vai jaunāks</li>
+                <li>SAP Crystal Reports Runtime Engine for .NET Framework</li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <p><em>SIA “Meditec” © Vienības gatve 109, Rīga, LV-1058, Latvija. Tālr.: +371 67285256, +371 67243132. <a href="https://www.meditec.lv" target="_blank">www.meditec.lv</a></em></p>
+    </footer>
+  </main>
+</body>
+</html>

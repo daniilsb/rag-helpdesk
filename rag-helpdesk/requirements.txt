@@ -1,0 +1,12 @@
+openai
+faiss-cpu
+langchain
+unstructured
+python-dotenv
+tqdm
+fastapi
+uvicorn
+beautifulsoup4
+python-docx
+PyPDF2
+sentence-transformers

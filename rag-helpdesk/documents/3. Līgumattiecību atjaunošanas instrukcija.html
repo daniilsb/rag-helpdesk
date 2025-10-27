@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Līgumattiecību atjaunošanas instrukcija</title>
+</head>
+<body>
+  <main>
+    <h1>Līgumattiecību atjaunošanas instrukcija</h1>
+
+    <section>
+      <h2>Priekšnosacījumi</h2>
+      <p>Lai varētu sagatavot līgumattiecību datus importēšanai Ārsta Birojā, nepieciešamas šādas piekļuves tiesības:</p>
+      <ul>
+        <li>Lasīšanai no <code>\\mcdev\\cls\\Recent</code>, kur MC darbinieki iekopē jaunākās klasifikatoru versijas.</li>
+        <li>Darbam ar SQL serveri <strong>dev01\\sql2014</strong>, datubāzi <strong>presc</strong>.</li>
+        <li>Izpildfailu darbināšanai no ceļa: <code>V:\\HD_KAV_un_Izstrade\\ABX_hd_lietas\\eVeselības līgumattiecības\\Sagatavošana\\XMLImportToolV2</code></li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Regulāri darāmais darbs</h2>
+
+      <h3>1. Klasifikatoru atjaunošana</h3>
+      <p>Saņemot vēstuli no MC darbinieka, jāpārbauda, vai attiecīgais klasifikators ir atjaunināts.</p>
+
+      <pre><code>IF (@kods = '90020301')
+BEGIN
+  insert into dbo.TEMPContract (ContractCode, doct_K, doct_name, inst_K, inst_name, spec_K, spec_name, fil_K, fil_name, prof_K, prof_name)
+  values ('ROB432', '16099417507', N'Robot Zvans', '090020301', N'JELGAVAS PILSETAS SLIMNICA, SIA', 'P02', N'ģimenes (vispārējās prakses) ārsts', '221104', N'Filiale1')
+END
+</code></pre>
+
+      <p><strong>ATJAUNOJOT LĪGUMATTIECĪBAS, JĀMAINĀ TIKAI SATURS AIZ KOMENTĀRA.</strong></p>
+
+      <h3>2. Failu atrašana</h3>
+      <p>Dodamies uz mapi <code>\\mcdev\\cls\\Recent</code> un atrodam XML failu ar jaunāko versijas numuru.</p>
+
+      <h3>3. Faila kopēšana</h3>
+      <p>Atjaunoto failu kopējam uz:</p>
+      <code>V:\\HD_KAV_un_Izstrade\\ABX_hd_lietas\\eVeselības līgumattiecības\\Sagatavošana</code>
+
+      <h3>4. Faila sagatavošana</h3>
+      <p>Kopējam jaunāko failu <strong>0_Ligumattiecibu_insert_YYYYMMDD</strong> un pārsaucam iepriekšējo versiju, pievienojot prefiksu <code>old_</code>.</p>
+
+      <h3>5. Skripta atvēršana SQL Serverī</h3>
+      <p>Atveram SQL Manager un norādām:</p>
+      <ul>
+        <li>Serveris: <strong>dev01\\sql2014</strong></li>
+        <li>Datu bāze: <strong>presc</strong></li>
+      </ul>
+
+      <h3>6. Skripta izpilde</h3>
+      <p>Palaist skriptu un pārbaudīt, ka tiek dzēsti iepriekšējie ieraksti:</p>
+
+      <pre><code>truncate table ab3.a1_contracts
+use presc
+delete from tblXMLImport
+</code></pre>
+
+      <p>Ja izpilde veiksmīga, jāparādās dzēsto ierakstu skaitam.</p>
+
+      <h3>7. Insert ierakstu rediģēšana</h3>
+      <p>Izdzēst visus <code>INSERT</code> teikumus, kas ir pirms jaunā datuma komentāra, un aizstāt ar aktuālo saturu.</p>
+
+      <h3>8. Palaižam XML Import Tool</h3>
+      <p>Atveram izpildfailu:</p>
+      <code>V:\\HD_KAV_un_Izstrade\\ABX_hd_lietas\\eVeselības līgumattiecības\\Sagatavošana\\XMLImportToolV2\\XMLImportTool.exe</code>
+
+      <p>Programmas logā:</p>
+      <ul>
+        <li>Atver jaunāko XML failu.</li>
+        <li>Ievada tabulas nosaukumu: <code>tblXMLImport</code>.</li>
+        <li>Spiež “Importēt”.</li>
+      </ul>
+
+      <p>Pēc apstrādes tiek parādīts ierakstu skaits (piefiksēt kontrolei).</p>
+
+      <h3>9. SQL validācija</h3>
+      <p>SQL skriptā palaist komandu:</p>
+      <pre><code>SELECT top 1 INST_K
+FROM [AB3].[AB3].[D1_EPISODE] e
+JOIN [AB3].[AB3].[ALE_MEDINSTITUTION] m ON e.INST_ID = m.INST_ID
+</code></pre>
+
+      <p>Ja kods sakrīt ar <code>460200036</code> vai <code>130013001</code>, skriptu neizpilda.</p>
+
+      <h3>10. Ierakstu ģenerēšana</h3>
+      <p>Pēc izpildes tiek atgriezts ierakstu skaits, kas jāsalīdzina ar “XMLImportTool” logā norādīto skaitu.</p>
+
+      <h3>11. Ierakstu ievietošana</h3>
+      <p>Nokopēt atgrieztos “insert” teikumus un ielīmēt atpakaļ skriptā zem aktuālā datuma komentāra.</p>
+
+      <h3>12. Saglabāšana un pārbaude</h3>
+      <p>Saglabāt failu (<code>Ctrl + S</code>) un palaist to klientiem, lai pārbaudītu datu korektumu.</p>
+    </section>
+
+    <section>
+      <h2>Piezīme</h2>
+      <p>Ja nepieciešams pievienot ierakstus manuāli, to dara, izmantojot paraugu no citiem ievades ierakstiem. Filiāles kodus un nosaukumus var iegūt ar vaicājumu:</p>
+      <pre><code>SELECT Code, DisplayName, InstitutionDisplayName 
+FROM [mfw].[CLS_Branch]
+WHERE DisplayName LIKE '%onkolo%'</code></pre>
+    </section>
+
+    <section>
+      <h2>Klasifikatoru atjauninājumu piemērs</h2>
+      <ul>
+        <li><strong>Vakcīnu sēriju klasifikators:</strong> no 95. uz 96. versiju (21.10.2024)</li>
+        <li><strong>Vakcinācijas produktu katalogs:</strong> no 47. uz 48. versiju (22.10.2024)</li>
+        <li><strong>Zāļu sastāvs:</strong> no 147. uz 148. versiju (21.10.2024)</li>
+        <li><strong>Ārstniecības personu reģistrs:</strong> no 413. uz 414. versiju (21.10.2024)</li>
+        <li><strong>Ārstniecības iestādes filiāles:</strong> no 399. uz 400. versiju (21.10.2024)</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
